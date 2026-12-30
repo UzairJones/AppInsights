@@ -77,17 +77,21 @@ figcaption { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 18px;
 .inside .app { font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
 .flow ul { display: grid; flex: 1; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .flow li { display: flex; align-items: center; gap: 20px; min-height: 70px; padding: 10px 22px 10px 14px; border-radius: 0 14px 14px 0; background: var(--lane); overflow: hidden; }
-.run { display: flex; flex: 1; align-items: center; gap: 12px; animation: leave 1s cubic-bezier(.2, .75, .25, 1) backwards; }
+.run { --step: 34px; --lens: 124px; display: flex; flex: 1; align-items: center; gap: 12px; overflow: hidden; animation: leave 1s cubic-bezier(.2, .75, .25, 1) backwards; }
 .flow li:nth-child(2) .run { animation-delay: .12s; }
 .flow li:nth-child(3) .run { animation-delay: .24s; }
 .flow li:nth-child(4) .run { animation-delay: .36s; }
 @keyframes leave { from { transform: translateX(-105%); } }
-.packets { --step: 34px; flex: none; width: calc(var(--all) * var(--step)); max-width: 100%; max-width: round(down, 100%, var(--step)); aspect-ratio: calc(var(--all) * 34) / 22; height: calc(var(--step) * 22 / 34);
+.packets { flex: none; width: calc(var(--all) * var(--step)); max-width: 100%; height: calc(var(--step) * 22 / 34);
   background: linear-gradient(90deg, var(--packet) calc(var(--you) * var(--step)), #fff 0);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Crect width='22' height='22' rx='6'/%3E%3C/svg%3E") 0 0 / var(--step) 100% repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Crect width='22' height='22' rx='6'/%3E%3C/svg%3E") 0 0 / var(--step) 100% repeat-x; }
-.lens { flex: none; width: 124px; height: 124px; }
-.lens + .packets { max-width: calc(100% - 136px); max-width: round(down, 100% - 136px, var(--step)); }
+.lens { flex: none; width: var(--lens); height: var(--lens); }
+.lens + .packets { max-width: calc(100% - var(--lens) - 12px); }
+@supports (width: round(down, 10px, 3px)) {      /* only whole packets */
+  .packets { max-width: round(down, 100%, var(--step)); }
+  .lens + .packets { max-width: round(down, 100% - var(--lens) - 12px, var(--step)); }
+}
 .to { flex: 0 0 min(46%, 350px); line-height: 1.4; }
 .to b { display: block; font-size: 18px; }
 .to span { display: block; font-size: 15.5px; color: var(--on-black); }
@@ -130,9 +134,7 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
   .top { align-items: start; }
   .window { flex-basis: 216px; }
   .inside { padding-inline: 18px; }
-  .packets { --step: 26px; }
-  .lens { width: 92px; height: 92px; }
-  .lens + .packets { max-width: calc(100% - 104px); max-width: round(down, 100% - 104px, var(--step)); }
+  .run { --step: 26px; --lens: 92px; }
 }
 @media (max-width: 760px) {
   body { font-size: 16.5px; }
