@@ -1,0 +1,4 @@
+psutil==7.2.2
+cryptography==51.0.1
+truststore==0.10.5
+pywebview==6.2.1

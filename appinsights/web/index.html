@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppInsights</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="symbols">
+  <symbol id="i-apps" viewBox="0 0 20 20"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/></symbol>
+  <symbol id="i-connections" viewBox="0 0 20 20"><path d="M3 7h12M12 4l3 3-3 3M17 13H5M8 10l-3 3 3 3"/></symbol>
+  <symbol id="i-inspect" viewBox="0 0 20 20"><path d="M8.5 14a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM12.5 12.5 17 17M6 7h5M6 10h3"/></symbol>
+  <symbol id="i-computer" viewBox="0 0 20 20"><path d="M3 4h14v9H3zM7 17h6M10 13v4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 20 20"><path d="M3 6h7M14 6h3M3 14h3M10 14h7M12 4v4M8 12v4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6"/></symbol>
+</svg>
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand">AppInsights</div>
+    <ul id="nav"></ul>
+    <div class="watch" id="watch" role="status"></div>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
