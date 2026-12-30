@@ -14,6 +14,7 @@ from appinsights import TITLE, measure, winapi
 from appinsights.store import Store, data_folder
 
 WEB = Path(__file__).with_name("web")
+ICON = Path(__file__).with_name("appinsights.ico")
 WEBVIEW2 = "https://developer.microsoft.com/microsoft-edge/webview2/"
 log = logging.getLogger("appinsights")
 
@@ -112,7 +113,7 @@ def show(folder: Path) -> int:
     webview.settings["ALLOW_FILE_URLS"] = False
     webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
     window = webview.create_window(TITLE, url=str(WEB / "index.html"), js_api=api, width=1240, height=800,
-                                   min_size=(900, 600), background_color="#f4f5f2", text_select=True)
+                                   min_size=(900, 600), background_color="#000000", text_select=True)
     api._window = window
 
     def ready():
@@ -125,7 +126,7 @@ def show(folder: Path) -> int:
 
     core.start()
     try:
-        webview.start(ready, private_mode=True)
+        webview.start(ready, private_mode=True, icon=str(ICON))
     finally:
         core.stop()
         store.close()

@@ -1,10 +1,27 @@
+<img src="packaging/icon.svg" width="88" alt="">
+
 # AppInsights
 
 A Windows app that shows what the programs on your computer send, where they send it, and how well each one is protected.
 
+**[Download](https://github.com/UzairJones/AppInsights/releases/latest)** · **[Website](https://uzairjones.github.io/AppInsights/)**
+
 ![The Inspect page: a program sent the Windows machine ID without encryption](docs/inspect.png)
 
 *The computer and the app in this picture are made up.*
+
+## Install
+
+You need Windows 10 or 11 (64-bit). So far it has only been tested on Windows 11.
+
+1. Download the file ending in `setup.exe` from the [latest release](https://github.com/UzairJones/AppInsights/releases/latest)
+   and run it. It doesn't need an administrator password.
+2. Windows may say that it *protected your PC*, because the app isn't signed with a paid certificate. If you downloaded it
+   from that page, choose **More info > Run anyway**.
+
+To run it without installing, download the file ending in `windows.zip`, unpack it and start `AppInsights.exe`.
+
+Uninstalling leaves your history in `%LOCALAPPDATA%\AppInsights`. Delete that folder to remove it too.
 
 ## What it shows
 
@@ -74,9 +91,9 @@ doesn't change its score.
 - AppInsights' own code sends nothing unless you turn on name lookups. *Check on VirusTotal* opens your browser with the
   file's fingerprint. The window uses Microsoft WebView2, which can make connections of its own.
 
-## Run it
+## Run it from the source
 
-Needs Windows 10 or 11 (64-bit). To run from the source you also need Python 3.11 or newer:
+You need Python 3.11 or newer:
 
 ```powershell
 python -m venv .venv
@@ -92,4 +109,4 @@ To test and build (the result is in `dist`):
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-An installer is made too if [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed.
+An installer is made too if [Inno Setup](https://jrsoftware.org/isinfo.php) 6.5.2 or newer is installed.

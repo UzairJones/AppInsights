@@ -100,7 +100,7 @@ function go(view, key = null) {
   Object.assign(state, { view, key });
   drawn = "";
   turn++;
-  $("#main").replaceChildren(h("p", { class: "soft" }, "Loading…"));
+  $("#main").replaceChildren(h("p", {}, "Loading…"));
   $("#main").scrollTop = 0;
   drawNav();
   refresh().then(() => $("#main").focus({ preventScroll: true }));
@@ -118,7 +118,8 @@ function draw(data, build) {
   const main = $("#main"), focused = document.activeElement?.dataset?.focus, top = main.scrollTop;
   const list = $(".requests", main)?.scrollTop, open = [...main.querySelectorAll("details[open]")].map((d) => d.dataset.id);
   const cursor = document.activeElement?.selectionStart;
-  main.replaceChildren(...[build(data)].flat(Infinity).filter(Boolean));
+  const [header, ...rest] = [build(data)].flat(Infinity).filter(Boolean);
+  main.replaceChildren(header, h("div", { class: "page" }, rest));
   main.querySelectorAll("details").forEach((d) => { d.open = open.includes(d.dataset.id); });
   main.scrollTop = top;
   if (list && $(".requests", main)) $(".requests", main).scrollTop = list;
@@ -191,7 +192,7 @@ function drawApps(apps) {
       h("input", { type: "search", placeholder: "Search apps and places", "aria-label": "Search apps and places", value: state.search, "data-focus": "search",
         oninput: (e) => { state.search = e.target.value; draw(apps, drawApps); } })),
     shown.length ? h("table", {},
-      h("colgroup", {}, h("col", { width: "30%" }), h("col", { width: "13%" }), h("col", { width: "26%" }), measured && h("col", { width: "10%" }), h("col")),
+      h("colgroup", {}, h("col", { width: "29%" }), h("col", { width: "14%" }), h("col", { width: "25%" }), measured && h("col", { width: "11%" }), h("col")),
       h("thead", {}, h("tr", {}, h("th", {}, "App"), h("th", {}, "Protection"), h("th", {}, "Contacted"), measured && h("th", { class: "num" }, "Sent"), h("th", {}, "Details sent"))),
       h("tbody", {}, shown.map((a) => h("tr", { class: "open" },
         h("td", {}, h("div", { class: "app" }, picture(a.key, a.name), h("div", {},
@@ -221,7 +222,7 @@ const PROTECTION = { encrypted: "Encrypted", plain: "Not encrypted", unknown: "U
 
 function placeTable(places, measured) {
   return h("table", {},
-    h("colgroup", {}, h("col"), h("col", { width: 122 }), measured && h("col", { width: 80 }), measured && h("col", { width: 82 }), h("col", { width: 106 })),
+    h("colgroup", {}, h("col"), h("col", { width: 130 }), measured && h("col", { width: 82 }), measured && h("col", { width: 92 }), h("col", { width: 104 })),
     h("thead", {}, h("tr", {}, h("th", {}, "Place"), h("th", {}, "How"), measured && h("th", { class: "num" }, "Sent"), measured && h("th", { class: "num" }, "Received"), h("th", {}, "Last seen"))),
     h("tbody", {}, places.map((p) => h("tr", {},
       h("td", { class: "whole" }, h("div", {}, placeName(p)),
@@ -235,14 +236,13 @@ function placeTable(places, measured) {
 }
 
 function drawApp(a) {
-  const back = h("button", { class: "back", onclick: () => go(state.view) }, icon("back"), "Back");
-  if (!a) return [back, h("div", { class: "empty" }, h("p", {}, "This app isn’t running any more, and nothing was recorded about it."))];
+  const back = h("div", { class: "up" }, h("button", { class: "back", onclick: () => go(state.view) }, icon("back"), "Back"));
+  if (!a) return [h("div", { class: "head" }, back), h("div", { class: "empty" }, h("p", {}, "This app isn’t running any more, and nothing was recorded about it."))];
   const measured = a.places.some((p) => p.sent || p.received);
   const r = a.rating, details = a.findings.filter((f) => f.grp !== "system"), system = a.findings.filter((f) => f.grp === "system");
   const inspect = a.path && !a.key.startsWith("service:") && h("button", { class: "btn main", onclick: () => { state.inspectTarget = a.key; go("inspect"); } }, "See what it sends");
   return [
-    back,
-    h("div", { class: "head" },
+    h("div", { class: "head" }, back,
       h("div", { class: "title" }, picture(a.key, a.name, true), h("div", {}, h("h1", {}, a.name), h("p", {}, [a.publisher || "Unknown publisher", a.version && `version ${a.version}`].filter(Boolean).join(", ")))),
       h("div", { class: "actions" }, inspect, a.path && h("button", { class: "btn", onclick: () => api.show_file(a.key) }, "Show file"))),
     h("div", { class: "columns" },
@@ -281,7 +281,7 @@ function drawConnections(rows) {
       h("button", { class: "btn", onclick: async () => { const path = await api.export(); if (path) toast(`Saved to ${path}`); } }, "Save history as spreadsheet")),
     measureNote(),
     rows.length ? h("table", {},
-      h("colgroup", {}, h("col", { width: "30%" }), h("col"), h("col", { width: 152 }), h("col", { width: 120 })),
+      h("colgroup", {}, h("col", { width: "30%" }), h("col"), h("col", { width: 186 }), h("col", { width: 124 })),
       h("thead", {}, h("tr", {}, h("th", {}, "App"), h("th", {}, "Connected to"), h("th", {}, "How"), h("th", {}, "Since"))),
       h("tbody", {}, rows.map((c) => h("tr", { class: "open" },
         h("td", {}, h("div", { class: "app" }, picture(c.app, c.name), h("button", { class: "cover", "data-focus": `${c.pid}-${c.address}-${c.port}`, onclick: () => go("connections", c.app) }, c.name))),

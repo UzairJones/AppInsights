@@ -1,7 +1,7 @@
 # Builds the Windows app into dist\:
 #   AppInsights\AppInsights.exe             the app, ready to run
 #   AppInsights-<version>-windows.zip       the same folder, to share
-#   AppInsights-<version>-setup.exe         an installer, if Inno Setup 6 is found (https://jrsoftware.org/isinfo.php)
+#   AppInsights-<version>-setup.exe         an installer, if Inno Setup 6.5.2 or newer is found (https://jrsoftware.org/isinfo.php)
 # Needs Python 3.11 or newer.
 param([string]$InnoSetup = "")
 $ErrorActionPreference = "Stop"
