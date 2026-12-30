@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AppInsights: see what your Windows apps send</title>
+<meta name="description" content="A Windows app that shows which programs go online, who they contact, what they send about you, and how well each one is protected.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://uzairjones.github.io/AppInsights/">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://uzairjones.github.io/AppInsights/">
+<meta property="og:title" content="AppInsights: see what your Windows apps send">
+<meta property="og:description" content="A Windows app that shows which programs go online, who they contact, what they send about you, and how well each one is protected.">
+<meta property="og:image" content="https://uzairjones.github.io/AppInsights/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="See what your apps send away: packets leave an app window and a magnifying glass finds personal details in one of them">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AppInsights","description":"A Windows app that shows which programs go online, who they contact, what they send about you, and how well each one is protected.","url":"https://uzairjones.github.io/AppInsights/","image":"https://uzairjones.github.io/AppInsights/social.png","applicationCategory":"SecurityApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.0","downloadUrl":"https://github.com/UzairJones/AppInsights/releases/latest","author":{"@type":"Person","name":"Uzair Jones","url":"https://github.com/UzairJones"}}</script>
+<style>
+@font-face { font-family: Overpass; src: url(overpass-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; ascent-override: 98%; descent-override: 28%; }
+:root { color-scheme: light; --purple: #7c3aed; --link: #6d28d9; --packet: #9b5cff; --lane: #1f1236; --on-black: #ddd6e8; --tint: #efe6ff; --line: #d8d2e0; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: #000; font: 17px/1.5 Overpass, "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(40px, 5.6vw, 72px); line-height: 1.04; letter-spacing: -.025em; }
+h2 { font-size: clamp(29px, 3.5vw, 42px); line-height: 1.12; }
+h3 { font-size: 21px; line-height: 1.3; letter-spacing: -.01em; }
+p { margin: 0 0 14px; max-width: 62ch; text-wrap: pretty; }
+p:last-child { margin-bottom: 0; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:hover { color: #000; }
+:focus-visible { outline: 3px solid var(--packet); outline-offset: 3px; border-radius: 4px; }
+img, svg { display: block; }
+img { width: 100%; height: auto; }
+.wrap { max-width: 1200px; margin: auto; padding-inline: max(20px, 4vw); }
+section { padding-block: clamp(56px, 7.5vw, 104px); }
+.tint { background: var(--tint); }
+.nb { white-space: nowrap; }
+
+/* the black top */
+.hero, footer { background: #000; color: #fff; }
+.hero { padding-bottom: clamp(36px, 5vw, 64px); }
+.hero a:not(.btn), footer a { color: #fff; }
+.hero a:not(.btn):hover, footer a:hover { color: var(--on-black); }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; padding-block: 18px; }
+nav a { padding-block: 11px; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.name { display: flex; align-items: center; gap: 12px; margin-right: auto; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 72px); align-items: center; padding-block: clamp(24px, 4vw, 52px) clamp(36px, 4.5vw, 60px); }
+.top p { color: var(--on-black); }
+.top .lead { font-size: 20px; line-height: 1.45; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 14px; }
+.btn { display: inline-block; padding: 12px 22px; border: 2px solid var(--purple); border-radius: 10px; background: var(--purple); color: #fff; font-weight: 700; text-decoration: none; }
+.btn:hover { background: var(--link); border-color: var(--link); color: #fff; }
+.btn.line { background: none; border-color: #fff; }
+.btn.line:hover { background: var(--lane); }
+.btn:focus-visible { border-radius: 10px; }
+.top .fine { font-size: 15px; }
+
+/* an app window, and what leaves it */
+.trace { margin: 0; }
+figcaption { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 18px; color: var(--on-black); }
+.key { display: flex; align-items: center; gap: 9px; }
+.key i { width: 16px; height: 16px; border-radius: 4px; background: #fff; }
+.key .you { background: var(--packet); }
+.flow { display: flex; }
+.window { position: relative; z-index: 1; flex: 0 0 240px; border-radius: 22px; overflow: hidden; background: #fff; color: #000; }
+.dots { display: flex; align-items: center; gap: 8px; height: 40px; padding-left: 22px; background: #dcc8ff; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--link); }
+.inside { display: grid; gap: 18px; padding: 22px; line-height: 1.4; }
+.inside b { display: block; }
+.inside .app { font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.flow ul { display: grid; flex: 1; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.flow li { display: flex; align-items: center; gap: 20px; min-height: 70px; padding: 10px 22px 10px 14px; border-radius: 0 14px 14px 0; background: var(--lane); overflow: hidden; }
+.run { display: flex; flex: 1; align-items: center; gap: 12px; animation: leave 1s cubic-bezier(.2, .75, .25, 1) backwards; }
+.flow li:nth-child(2) .run { animation-delay: .12s; }
+.flow li:nth-child(3) .run { animation-delay: .24s; }
+.flow li:nth-child(4) .run { animation-delay: .36s; }
+@keyframes leave { from { transform: translateX(-105%); } }
+.packets { --step: 34px; flex: none; width: calc(var(--all) * var(--step)); max-width: 100%; max-width: round(down, 100%, var(--step)); aspect-ratio: calc(var(--all) * 34) / 22; height: calc(var(--step) * 22 / 34);
+  background: linear-gradient(90deg, var(--packet) calc(var(--you) * var(--step)), #fff 0);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Crect width='22' height='22' rx='6'/%3E%3C/svg%3E") 0 0 / var(--step) 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Crect width='22' height='22' rx='6'/%3E%3C/svg%3E") 0 0 / var(--step) 100% repeat-x; }
+.lens { flex: none; width: 124px; height: 124px; }
+.lens + .packets { max-width: calc(100% - 136px); max-width: round(down, 100% - 136px, var(--step)); }
+.to { flex: 0 0 min(46%, 350px); line-height: 1.4; }
+.to b { display: block; font-size: 18px; }
+.to span { display: block; font-size: 15.5px; color: var(--on-black); }
+
+/* the rest */
+.intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px clamp(32px, 6vw, 88px); margin-bottom: clamp(30px, 4vw, 52px); }
+.frame { border-radius: 14px; }
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.pair h2 { margin-bottom: 18px; }
+table { width: 100%; margin-top: 28px; border-collapse: collapse; text-align: left; }
+th { font-weight: 700; }
+thead th { padding: 0 24px 12px 0; border-bottom: 2px solid #000; }
+tbody th, td { padding: 18px 24px 18px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody th { width: 22%; font-size: 21px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+td:nth-child(2) { width: 32%; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px clamp(32px, 6vw, 88px); }
+.two h2 { margin-bottom: 20px; }
+.dash { margin: 0 0 16px; padding: 0; list-style: none; }
+.dash li { position: relative; margin-bottom: 14px; padding-left: 30px; max-width: 60ch; text-wrap: pretty; }
+.dash li::before { content: ""; position: absolute; left: 0; top: .32em; width: 15px; height: 15px; border-radius: 4px; background: var(--purple); }
+.steps { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; margin-bottom: 18px; padding-left: 52px; min-height: 36px; max-width: 60ch; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -3px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #000; color: #fff; font-weight: 800; }
+.start h3 { margin-bottom: 14px; }
+pre { margin: 16px 0; padding: 20px 22px; border-radius: 14px; background: #000; color: #fff; font: 14px/1.75 "Cascadia Mono", Consolas, ui-monospace, monospace; overflow-x: auto; }
+details { border-bottom: 1px solid var(--line); }
+details:first-of-type { margin-top: 24px; border-top: 2px solid #000; }
+summary { margin-left: 22px; padding-block: 16px; font-size: 18px; font-weight: 700; line-height: 1.35; list-style-position: outside; text-wrap: balance; cursor: pointer; }
+summary::marker { color: var(--purple); }
+summary:hover { color: var(--link); }
+details p { margin-left: 22px; padding-bottom: 20px; }
+code { font: .92em "Cascadia Mono", Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+pre code { font: inherit; overflow-wrap: normal; }
+footer { padding-block: 40px; }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
+footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-black); }
+
+@media (max-width: 900px) {
+  .top, .intro, .pair, .two { grid-template-columns: minmax(0, 1fr); }
+  .top { align-items: start; }
+  .window { flex-basis: 216px; }
+  .inside { padding-inline: 18px; }
+  .packets { --step: 26px; }
+  .lens { width: 92px; height: 92px; }
+  .lens + .packets { max-width: calc(100% - 104px); max-width: round(down, 100% - 104px, var(--step)); }
+}
+@media (max-width: 760px) {
+  body { font-size: 16.5px; }
+  .top .lead { font-size: 18.5px; }
+  .name { flex-basis: 100%; }
+  nav { gap: 0 20px; padding-block: 16px 6px; }
+  .acts .btn { flex: 1 1 auto; text-align: center; }
+  .flow { flex-direction: column; }
+  .window { flex: none; border-radius: 22px 22px 0 0; }
+  .inside { grid-template-columns: auto auto; justify-content: start; gap: 12px 36px; padding: 16px 18px 18px; }
+  .inside > :first-child { grid-column: 1 / -1; }
+  .flow ul { gap: 6px; margin-top: 6px; }
+  .flow li { flex-direction: column-reverse; align-items: stretch; gap: 12px; padding: 14px 18px 16px; border-radius: 0; }
+  .flow li:last-child { border-radius: 0 0 14px 14px; }
+  .run { flex: none; }
+  .to { flex: none; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody { display: block; }
+  tbody { border-top: 2px solid #000; }
+  tbody tr { display: block; padding-block: 16px; border-bottom: 1px solid var(--line); }
+  tbody th, tbody td, td:nth-child(2) { display: block; width: auto; padding: 0 0 8px; border: 0; }
+  td::before { content: attr(data-is) " "; font-weight: 700; }
+}
+@media (max-width: 370px) {
+  nav { gap: 0 10px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .run { animation: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <mask id="mark-gaps"><path fill="#fff" d="M0 0h64v64H0z"/><path d="M38 38l17 17" stroke="#000" stroke-width="13" stroke-linecap="round"/><circle cx="38" cy="38" r="19"/><path d="M7 17h25v3H7z"/></mask>
+  <symbol id="mark" viewBox="0 0 64 64"><path mask="url(#mark-gaps)" fill="currentColor" d="M12 9h15a5 5 0 0 1 5 5v36a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5V14a5 5 0 0 1 5-5zM38.5 10h4a2.500 2.500 0 0 1 2.500 2.500v4a2.500 2.500 0 0 1-2.500 2.500h-4a2.500 2.500 0 0 1-2.500-2.500v-4a2.500 2.500 0 0 1 2.500-2.500zM51 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"/><path d="M49 49l6 6" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="38" cy="38" r="14" fill="none" stroke="currentColor" stroke-width="5"/><rect x="32" y="32" width="12" height="12" rx="3" fill="currentColor"/></symbol>
+</svg>
+<header class="hero">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <span class="name"><svg width="40" height="40" aria-hidden="true"><use href="#mark"/></svg>AppInsights</span>
+      <a href="#features">Features</a>
+      <a href="#start">Get started</a>
+      <a href="#questions">Questions</a>
+      <a href="https://github.com/UzairJones/AppInsights">GitHub</a>
+    </nav>
+    <div class="top">
+      <h1>See what your apps send away</h1>
+      <div>
+        <p class="lead">AppInsights is a Windows app that shows which programs go online, who they contact and how well each one is protected. Start an app from it, and you can read what that app sends.</p>
+        <div class="acts">
+          <a class="btn" href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.0/AppInsights-1.0.0-setup.exe">Download for Windows</a>
+          <a class="btn line" href="https://github.com/UzairJones/AppInsights">Source code</a>
+        </div>
+        <p class="fine">Version 1.0.0, 17 MB. For Windows 10 or 11 (64-bit), so far only tested on Windows 11.</p>
+      </div>
+    </div>
+    <figure class="trace">
+      <figcaption>
+        <span>An example with a made-up app</span>
+        <span class="key"><i class="you"></i>Details about you</span>
+        <span class="key"><i></i>Everything else</span>
+      </figcaption>
+      <div class="flow">
+        <div class="window">
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="inside">
+            <div><b class="app">Notely</b>A notes app</div>
+            <div><b>Contacted</b>4 places</div>
+            <div><b>Got details about you</b>3 of the 4</div>
+          </div>
+        </div>
+        <ul>
+          <li>
+            <span class="run" aria-hidden="true"><i class="packets" style="--all:13;--you:2"></i></span>
+            <div class="to"><b>Its own server</b><span>Got your email address and password</span></div>
+          </li>
+          <li>
+            <span class="run" aria-hidden="true">
+              <svg class="lens" viewBox="0 0 150 150"><path d="M98 98l36 36" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="66" cy="66" r="54" stroke="#fff" stroke-width="11"/><rect x="38" y="38" width="56" height="56" rx="12" fill="#8b45ff"/><path d="M66 44a10 10 0 1 0 .01 0zM48 86a18 17 0 0 1 36 0z" fill="#fff"/></svg>
+              <i class="packets" style="--all:8;--you:3"></i>
+            </span>
+            <div class="to"><b>A crash report service</b><span>Got your email address, user name, computer name and network card address</span></div>
+          </li>
+          <li>
+            <span class="run" aria-hidden="true"><i class="packets" style="--all:3;--you:1"></i></span>
+            <div class="to"><b>Its update server</b><span>Got your Windows machine ID, without encryption</span></div>
+          </li>
+          <li>
+            <span class="run" aria-hidden="true"><i class="packets" style="--all:5;--you:0"></i></span>
+            <div class="to"><b>A statistics service</b><span>Got nothing about you</span></div>
+          </li>
+        </ul>
+      </div>
+    </figure>
+  </div>
+</header>
+<main>
+  <section id="features">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Read what an app sends</h2>
+        <div>
+          <p>Open an app’s page and choose “See what it sends”. AppInsights starts the app and lists each web request it makes, with the details about you and your computer marked.</p>
+          <p>It recognises them as plain text, in Base64, and as MD5, <span class="nb">SHA-1</span> or <span class="nb">SHA-256</span> hashes. Some apps can’t be read, and AppInsights tells you when that happens.</p>
+        </div>
+      </div>
+      <picture>
+        <source media="(max-width: 760px)" srcset="request-phone.webp" width="642" height="872">
+        <img src="requests.webp" width="1890" height="844" loading="lazy" alt="Requests from the made-up app Notely. The one to a crash report service contains the computer name, an email address, and the network card address as a SHA-256 hash.">
+      </picture>
+    </div>
+  </section>
+  <section class="tint">
+    <div class="wrap">
+      <div class="intro">
+        <h2>See who every program talks to</h2>
+        <div>
+          <p>The Apps page lists every running and installed program, with its publisher and the places it contacted. Turn on measuring to see how much each one sends.</p>
+          <p>Open a program to see each place, when it was last contacted and whether the connection is encrypted. You can save the history as a spreadsheet.</p>
+        </div>
+      </div>
+      <picture>
+        <source media="(max-width: 760px)" srcset="apps-phone.webp" width="896" height="1268">
+        <img class="frame" src="apps.webp" width="2448" height="1520" loading="lazy" alt="The Apps page with eight made-up programs that have been online, their protection scores, the networks they contacted and how much they sent. WeatherBar scores 29, which is weak, and sends data unencrypted.">
+      </picture>
+    </div>
+  </section>
+  <section>
+    <div class="wrap pair">
+      <div>
+        <h2>A protection score that gives its reasons</h2>
+        <p>Every program starts at 100. It loses points for things like a missing signature, data sent without encryption, or a folder that any program can change. Its page lists each point it lost and why.</p>
+        <p>What an app sends doesn’t change its score, and a high score doesn’t mean a program is harmless.</p>
+        <p><a href="https://github.com/UzairJones/AppInsights#the-protection-score">How the points are counted</a></p>
+      </div>
+      <div>
+        <picture>
+          <source media="(max-width: 760px)" srcset="protection-phone.webp" width="660" height="1432">
+          <img src="protection.webp" width="1318" height="1128" loading="lazy" alt="The made-up app WeatherBar scores 29 out of 100. It lost 25 points for an unconfirmed publisher, 20 for unencrypted connections, 18 for missing attack protection and 8 because other programs can change it.">
+        </picture>
+      </div>
+    </div>
+  </section>
+  <section class="tint levels">
+    <div class="wrap">
+      <h2>You decide how deep it looks</h2>
+      <table role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Level</th><th role="columnheader" scope="col">What it needs</th><th role="columnheader" scope="col">What you see</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">Watching</th><td role="cell" data-is="Needs:">Nothing. It’s on while AppInsights is open</td><td role="cell" data-is="Shows:">Which app connects to which address, and whether that kind of connection is normally encrypted</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Measuring</th><td role="cell" data-is="Needs:">Administrator permission, each time</td><td role="cell" data-is="Shows:">How much each app sends and receives, and the names of places it looks up</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Inspecting</th><td role="cell" data-is="Needs:">Starting the app from AppInsights</td><td role="cell" data-is="Shows:">What is inside its web requests</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section>
+    <div class="wrap two">
+      <div>
+        <h2>What it can’t see</h2>
+        <ul class="dash">
+          <li>Firefox and Microsoft Store apps can’t be inspected, and some other apps refuse it.</li>
+          <li>Details that an app encrypts itself, or hashes together with something else, can’t be recognised.</li>
+          <li>Often you see only whose network an app reached, such as Google or Cloudflare, and not the exact site.</li>
+          <li>Until you inspect an app, “encrypted” is judged by the port it connects to.</li>
+          <li>Without measuring, short connections can be missed.</li>
+        </ul>
+        <p><a href="https://github.com/UzairJones/AppInsights#limits">All limits</a></p>
+      </div>
+      <div>
+        <h2>Your data</h2>
+        <ul class="dash">
+          <li>What requests contain stays in memory, and is gone when you close AppInsights.</li>
+          <li>The history on your computer holds places and kinds of details, never the details themselves. It’s deleted after 30 days unless you change that.</li>
+          <li>Passwords and sign-in tokens are never shown in full.</li>
+          <li>AppInsights’ own code sends nothing unless you turn on name lookups. Its window uses Microsoft WebView2, which can make connections of its own.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="tint" id="start">
+    <div class="wrap two start">
+      <div>
+        <h2>Get started</h2>
+        <ol class="steps">
+          <li><a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.0/AppInsights-1.0.0-setup.exe">Download the installer</a> and run it. You don’t need an administrator password.</li>
+          <li>Windows may say that it <em>protected your PC</em>, because the app isn’t signed with a paid certificate. If you downloaded it from here, choose <b>More info</b>, then <b>Run anyway</b>.</li>
+          <li>Open AppInsights. It starts watching straight away. Choose an app to see where it connects.</li>
+        </ol>
+        <p>To run it without installing, <a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.0/AppInsights-1.0.0-windows.zip">download the zip</a>, unpack it and start <code>AppInsights.exe</code>.</p>
+      </div>
+      <div>
+        <h3>Or run it from the source</h3>
+        <p>You need <a href="https://git-scm.com/">Git</a> and <a href="https://www.python.org/">Python</a> 3.11 or newer.</p>
+<pre tabindex="0"><code>git clone https://github.com/UzairJones/AppInsights.git
+cd AppInsights
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python -m appinsights</code></pre>
+      </div>
+    </div>
+  </section>
+  <section id="questions">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>Can it block an app or a connection?</summary><p>No, it only shows what happens. To keep an app offline, use Windows Firewall or uninstall the app.</p></details>
+      <details><summary>What happens to an app while I inspect it?</summary><p>AppInsights starts it with a temporary certificate, and its web traffic goes through AppInsights on your own computer. The app can only connect while AppInsights is open, so restart it when you’re done.</p></details>
+      <details><summary>How do I check that my download is genuine?</summary><p>Run <code>Get-FileHash</code> on the file in PowerShell, and compare the result with the <span class="nb">SHA-256</span> on the <a href="https://github.com/UzairJones/AppInsights/releases/latest">release page</a>.</p></details>
+      <details><summary>Does it work on a Mac, Linux or a phone?</summary><p>No. It uses parts of Windows to find the program behind each connection.</p></details>
+      <details><summary>How do I remove it?</summary><p>Uninstall it in the Windows settings. That leaves your history in <code>%LOCALAPPDATA%\AppInsights</code>, so delete that folder too if you don’t want to keep it.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span class="name"><svg width="34" height="34" aria-hidden="true"><use href="#mark"/></svg>AppInsights</span>
+    <a href="https://github.com/UzairJones/AppInsights">Source code</a>
+    <a href="https://github.com/UzairJones/AppInsights/releases">All versions</a>
+    <a href="https://github.com/UzairJones/AppInsights/issues">Report a problem</a>
+    <p>Made by Uzair Jones. The computer, apps and details in the pictures are made up. The font is Overpass, under the <a href="overpass-OFL.txt">SIL Open Font License</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
