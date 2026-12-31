@@ -24,8 +24,9 @@ analysis = Analysis(
     [str(ROOT / "packaging" / "entry.py")], pathex=[str(ROOT)],
     datas=[(str(ROOT / "appinsights" / "web"), "appinsights/web"), (ICON, "appinsights")],
     excludes=["tkinter", "pytest", "playwright", "PyQt5", "PyQt6", "PySide2", "PySide6", "qtpy", "gi", "cefpython3"])
-# Whoever passes on Python and these packages has to pass on their licences too
-licences = [("Python", Path(sys.base_prefix) / "LICENSE.txt"), ("Microsoft WebView2", ROOT / "packaging" / "webview2-license.txt")]
+# Whoever passes on the app has to pass on its licence too, and those of Python and the packages in it
+licences = [("AppInsights", ROOT / "LICENSE"), ("AppInsights", ROOT / "NOTICE"),
+            ("Python", Path(sys.base_prefix) / "LICENSE.txt"), ("Microsoft WebView2", ROOT / "packaging" / "webview2-license.txt")]
 owners = packages_distributions()
 for package in sorted({owner for module, *_ in analysis.pure for owner in owners.get(module.split(".")[0], [])}):
     licences += [(package, file.locate()) for file in files(package) if file.name.upper().startswith("LICENSE")]

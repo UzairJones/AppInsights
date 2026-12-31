@@ -110,3 +110,9 @@ powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
 An installer is made too if [Inno Setup](https://jrsoftware.org/isinfo.php) 6.5.2 or newer is installed.
+
+## Licence
+
+Copyright 2026 Uzair Jones. Licensed under the [Apache License 2.0](LICENSE).
+
+The font, Overpass, has its own licence: the [SIL Open Font License](appinsights/web/overpass-OFL.txt).
