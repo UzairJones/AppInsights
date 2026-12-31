@@ -14,13 +14,14 @@ import json
 import re
 import zlib
 from dataclasses import asdict, dataclass
-from urllib.parse import parse_qsl, unquote, urlsplit
+from urllib.parse import SplitResult, parse_qsl, unquote, urlsplit
 
 from appinsights.identity import DEVICE, NETWORK, PERSONAL, SYSTEM, Fact
 
 SECRET, TRACKING, LOCATION = "secret", "tracking", "location"
 MAX_BODY = 2 * 1024 * 1024
 MAX_DEPTH = 4
+LONGEST_NAME = 300      # of a field: deep inside a body, names add up
 
 # Too common to mean anything unless the app says what it is
 COMMON_WORDS = {"admin", "administrator", "user", "owner", "guest", "test", "home", "desktop", "laptop", "windows",
@@ -85,7 +86,13 @@ KEY_RULES = [
 ]
 NEEDS_ID = re.compile(r"(id|uuid|guid|fingerprint)$")
 EMAIL = re.compile(r"(?<![\w.+-])[A-Za-z0-9][\w.+-]{0,63}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})*\.[A-Za-z]{2,24}(?![\w-])")
-JWT = re.compile(r"\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}")
+# Only from the start of a word, or a text full of "eyJ-" would be read again from every one of them
+JWT = re.compile(r"(?<![\w-])eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}")
+# password=..., "accessToken": "...", <secret>...: a password somewhere in a longer text. The last group is the password
+SECRET_IN_TEXT = re.compile(
+    r"((?<![A-Za-z0-9])(?:password|passwd|pwd|passphrase|(?:access|refresh|id|session|auth)[_-]?token|client[_-]?secret|"
+    r"api[_-]?key|secret)[\"']{0,2}\s{0,8}[=:>]\s{0,8}[\"']?|\bbearer\s{1,8})([^\s\"'&,;<>]{4,})", re.I)
+SECRET_IN_ADDRESS = re.compile(r"(?<=://)([^\s/?#@:]{0,256}:)([^\s/?#@]{1,256})(?=@)")       # https://name:password@host
 HOME = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+([^\\/\"'<>|:*?\r\n]{1,64})", re.I)
 WINDOWS_UA = re.compile(r"Windows NT \d+\.\d+")
 BASE64 = re.compile(r"^[A-Za-z0-9+/_-]{24,}={0,2}$")
@@ -97,6 +104,28 @@ def _shorten(text: str, around: tuple[int, int] | None = None, size: int = 120) 
         return text
     start = 0 if around is None else max(0, min(around[0] - 40, len(text) - size))
     return ("…" if start else "") + text[start:start + size] + ("…" if start + size < len(text) else "")
+
+
+def conceal(text: str) -> str:
+    """The text with the passwords and sign-ins in it hidden."""
+    for pattern in (SECRET_IN_ADDRESS, SECRET_IN_TEXT):
+        text = pattern.sub(lambda match: match.group(1) + hide(match.group(2)), text)
+    return JWT.sub(lambda match: hide(match.group()), text)
+
+
+class Work:
+    """How much may still be unpacked from one request. A few kilobytes can unpack to gigabytes."""
+
+    def __init__(self, left: int = MAX_BODY * 2):
+        self.left = left
+        self.short = False      # something was left packed
+
+    def take(self, size: int) -> bool:
+        if size > self.left:
+            self.short = True
+            return False
+        self.left -= size
+        return True
 
 
 def hide(text: str) -> str:
@@ -139,14 +168,15 @@ class Scanner:
                 findings.setdefault((finding.id, finding.form, finding.where, finding.name), finding)
         return sorted(findings.values(), key=lambda f: ORDER.index(f.group))
 
-    def fields(self, url: str, headers: list[tuple[str, str]], body: bytes):
-        parts = urlsplit(url)
+    def fields(self, url: str, headers: list[tuple[str, str]], body: bytes, work: Work | None = None):
+        work = work or Work()
+        parts = split_address(url)
         yield Field("Address", "host", parts.hostname or "")
         for piece in parts.path.split("/"):
             if piece:
-                yield from self._open("Address", "path", unquote(piece), 0)
+                yield from self._open("Address", "path", unquote(piece), 0, work)
         for name, value in parse_qsl(parts.query, keep_blank_values=True):
-            yield from self._open("Address", name, value, 0)
+            yield from self._open("Address", name, value, 0, work)
         kind = encoding = ""
         for name, value in headers:
             low = name.lower()
@@ -155,65 +185,92 @@ class Scanner:
             elif low == "content-encoding":
                 encoding = value.lower()
             if low not in ("host", "content-length", "content-type", "content-encoding", "accept", "connection"):
-                yield from self._open("Header", name, value, 0)
+                yield from self._open("Header", name, value, 0, work)
         if body:
             plain, _ = decode_body(body, encoding)
             if plain is not None:
-                yield from self._body(plain, kind)
+                try:
+                    yield from self._body(plain, kind, work)
+                except (ValueError, RecursionError):        # malformed, perhaps on purpose: then it's searched as plain text
+                    yield Field("Body", "", plain.decode("utf-8", "replace"))
 
-    def _body(self, body: bytes, kind: str):
+    def _body(self, body: bytes, kind: str, work: Work):
         text = body.decode("utf-8", "replace")
         if "x-www-form-urlencoded" in kind:
             for name, value in parse_qsl(text, keep_blank_values=True):
-                yield from self._open("Body", name, value, 0)
+                yield from self._open("Body", name, value, 0, work)
             return
         if "multipart/form-data" in kind:
             for name, value in _multipart(body, kind):
-                yield from self._open("Body", name, value, 0)
+                yield from self._open("Body", name, value, 0, work)
             return
         whole = _json(text)
         if whole is not None:
-            yield from self._walk("Body", "", whole, 0)
+            yield from self._walk("Body", "", whole, 0, work)
             return
         lines = text.splitlines()
         parsed = [_json(line) for line in lines if line.strip()] if len(lines) > 1 else []
         if parsed and sum(item is not None for item in parsed) * 2 > len(parsed):  # one JSON object per line
             for line, item in zip([line for line in lines if line.strip()], parsed):
-                yield from self._walk("Body", "", item, 0) if item is not None else iter([Field("Body", "", line)])
+                yield from self._walk("Body", "", item, 0, work) if item is not None else iter([Field("Body", "", line)])
             return
         yield Field("Body", "", text)
         if b"\0" in body:
             yield Field("Body", "", body.decode("utf-16-le", "ignore"))
 
-    def _walk(self, where: str, name: str, item: object, depth: int):
+    def _walk(self, where: str, name: str, item: object, depth: int, work: Work):
         if isinstance(item, dict):
             for key, value in item.items():
-                yield from self._walk(where, f"{name}.{key}" if name else str(key), value, depth)
+                yield from self._walk(where, (f"{name}.{key}" if name else str(key))[-LONGEST_NAME:], value, depth, work)
         elif isinstance(item, list):
             for value in item:
-                yield from self._walk(where, name, value, depth)
+                yield from self._walk(where, name, value, depth, work)
         elif isinstance(item, bool) or item is None:
             return
         else:
-            yield from self._open(where, name, str(item), depth)
+            yield from self._open(where, name, str(item), depth, work)
 
-    def _open(self, where: str, name: str, value: str, depth: int):
+    def _open(self, where: str, name: str, value: str, depth: int, work: Work):
         """The value itself, and whatever is packed inside it."""
         yield Field(where, name, value)
         if depth >= MAX_DEPTH or len(value) < 16:
             return
         inner = _json(value)
         if inner is not None:
-            yield from self._walk(where, name, inner, depth + 1)
+            yield from self._walk(where, name, inner, depth + 1, work)
             return
         if BASE64.match(value):
-            packed = _unbase64(value)
+            packed = _unbase64(value, work)
             if packed is not None:
-                yield from self._open(where, name, packed, depth + 1)
-        elif "%" in value and unquote(value) != value:
-            yield from self._open(where, name, unquote(value), depth + 1)
+                yield from self._open(where, name, packed, depth + 1, work)
+        elif "%" in value and unquote(value) != value and work.take(len(value)):
+            yield from self._open(where, name, unquote(value), depth + 1, work)
+
+    # ------------------------------------------------------------ what can be shown of it
+
+    def is_secret(self, field: Field) -> bool:
+        """Whether the value is a password or sign-in, or has one packed inside it."""
+        inside = self._open(field.where, field.name, field.value, 0, Work(len(field.value) * 4 + 4096))
+        return any(finding.group == SECRET for one in inside for finding in self.scan_field(one))
+
+    def shown_address(self, url: str) -> str:
+        """The address without the passwords and sign-ins in it."""
+        address, mark, query = url.partition("?")
+        kept = []
+        for part in query.split("&") if mark else []:
+            name, equals, value = part.partition("=")
+            secret = value and self.is_secret(Field("Address", unquote(name), unquote(value.replace("+", " "))))
+            kept.append(name + equals + (hide(unquote(value)) if secret else value))
+        pieces = [hide(unquote(piece)) if len(piece) >= 16 and self.is_secret(Field("Address", "path", unquote(piece))) else piece
+                  for piece in address.split("/")]
+        return conceal("/".join(pieces) + mark + "&".join(kept))
 
     # ------------------------------------------------------------ looking at one value
+
+    def _may_hold_a_detail(self, value: str) -> bool:
+        """Much faster than the pattern, which then only runs where it's of use."""
+        low = value.lower() if value.isascii() else f"{value.lower()}\0{value.casefold()}"
+        return any(needle in low for needle in self._needles)
 
     def scan_field(self, field: Field):
         value = field.value
@@ -234,9 +291,12 @@ class Scanner:
                 if secret:
                     return
                 break
-        if self._pattern:
+        if self._may_hold_a_detail(value):
             for match in self._pattern.finditer(value):
-                fact, form = self._needles[match.group().lower()]
+                text = match.group()        # letters like the old long s count as an s
+                fact, form = self._needles.get(text.lower()) or self._needles.get(text.casefold()) or (None, "")
+                if fact is None:
+                    continue
                 yield Finding(fact.id, fact.label, fact.group, form, field.where, field.name,
                               _shorten(value, match.span()))
         weak = self._weak.get(value.strip().lower())
@@ -265,6 +325,13 @@ class Scanner:
 ORDER = [SECRET, PERSONAL, DEVICE, LOCATION, NETWORK, TRACKING, SYSTEM]
 
 
+def split_address(url: str) -> SplitResult:
+    try:
+        return urlsplit(url)
+    except ValueError:      # malformed: then it's all path, so all of it is still searched
+        return SplitResult("", "", url, "", "")
+
+
 def _json(text: str) -> object | None:
     text = text.strip()
     if text[:1] not in ("{", "["):
@@ -275,24 +342,29 @@ def _json(text: str) -> object | None:
         return None
 
 
-def _unbase64(value: str) -> str | None:
+def _unbase64(value: str, work: Work) -> str | None:
     """The text inside a Base64 value, unpacked if it was compressed. None if it's just random letters."""
     try:
         raw = base64.b64decode(value.replace("-", "+").replace("_", "/") + "=" * (-len(value) % 4), validate=True)
     except (binascii.Error, ValueError):
         return None
     if raw[:2] == b"\x1f\x8b":
-        raw = _inflate(raw, 31) or b""
+        raw = _inflate(raw, 31, work.left + 1) or b""
+    if not work.take(len(raw)):
+        return None
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
         return None
-    return text if text and sum(c.isprintable() or c in "\r\n\t" for c in text) == len(text) else None
+    return text if text and text.translate(WHITE).isprintable() else None
 
 
-def _inflate(data: bytes, bits: int) -> bytes | None:
+WHITE = dict.fromkeys(map(ord, "\r\n\t"))
+
+
+def _inflate(data: bytes, bits: int, most: int = MAX_BODY * 4) -> bytes | None:
     try:
-        return zlib.decompressobj(bits).decompress(data, MAX_BODY * 4)   # bounded, so a tiny body can't fill the memory
+        return zlib.decompressobj(bits).decompress(data, most)   # bounded, so a tiny body can't fill the memory
     except zlib.error:
         return None
 
@@ -321,7 +393,9 @@ def _multipart(body: bytes, kind: str):
     match = re.search(r'boundary="?([^";]+)', kind) or re.search(r"^--([^\r\n]+)", body[:200].decode("latin-1"))
     if not match:
         return
-    first = body.split(b"\r\n", 1)[0]      # the header was lower-cased, the body has the real spelling
+    first = body.lstrip(b"\r\n").split(b"\r\n", 1)[0]      # the header was lower-cased, the body has the real spelling
+    if not first:
+        return
     for part in body.split(first)[1:]:
         head, _, content = part.partition(b"\r\n\r\n")
         name = re.search(rb'name="([^"]*)"', head)

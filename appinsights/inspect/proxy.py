@@ -7,6 +7,7 @@ connections pass through unread, so it keeps working.
 from __future__ import annotations
 
 import logging
+import re
 import select
 import socket
 import ssl
@@ -23,10 +24,12 @@ log = logging.getLogger("appinsights.proxy")
 
 HEAD_LIMIT = 256 * 1024
 KEEP = 2 * 1024 * 1024        # of each request body
-KEEP_TOTAL = 64 * 1024 * 1024  # of all of them together
+KEEP_TOTAL = 64 * 1024 * 1024  # of all requests together, with their headers
+KEEP_ADDRESS = 2000           # characters of the address, of a request that had to make room
 IDLE = 600
 HANG_UPS = 3
 METHODS = (b"GET ", b"POST", b"PUT ", b"HEAD", b"DELE", b"PATC", b"OPTI")
+CHUNK_SIZE = re.compile(rb"[0-9A-Fa-f]{1,15}")
 HOP_HEADERS = {"proxy-connection", "proxy-authorization", "proxy-authenticate", "keep-alive"}
 
 
@@ -85,8 +88,16 @@ class Stream:
         return data
 
 
-def parse_head(head: bytes) -> tuple[str, list[tuple[str, str]]]:
+def weight(exchange: Exchange) -> int:
+    return len(exchange.body) + len(exchange.url) + sum(len(name) + len(value) for name, value in exchange.headers)
+
+
+def parse_head(head: bytes, strict: bool = False) -> tuple[str, list[tuple[str, str]]]:
+    """Strict for requests: what a server could read differently must not be passed on, or an app could hide a request
+    inside another one."""
     lines = head[:-4].decode("latin-1").split("\r\n")
+    if strict and any(c in line for line in lines for c in "\r\n\0"):
+        raise ValueError("line ending inside a header")
     headers = []
     for line in lines[1:]:
         name, colon, value = line.partition(":")
@@ -109,10 +120,13 @@ def split_host(text: str, default: int) -> tuple[str, int]:
 
 def body_length(headers: list[tuple[str, str]]) -> int | None:
     """Bytes to expect, or None for chunked."""
-    if "chunked" in header(headers, "transfer-encoding").lower():
+    coding = header(headers, "transfer-encoding").lower()
+    if coding not in ("", "identity"):
+        if coding.split(",")[-1].strip() != "chunked":
+            raise ValueError("unclear length")
         return None
     lengths = {value for key, value in headers if key.lower() == "content-length"}
-    if len(lengths) > 1 or any(not value.isdigit() for value in lengths):
+    if len(lengths) > 1 or any(not (value.isascii() and value.isdigit()) for value in lengths):
         raise ValueError("unclear length")
     return int(lengths.pop()) if lengths else 0
 
@@ -129,8 +143,11 @@ def relay_body(source: Stream, target, length: int | None, note) -> None:
         return
     while True:
         line = source.line()
+        number = line.split(b";")[0].strip()
+        if not CHUNK_SIZE.fullmatch(number):
+            raise ValueError("unclear length")
         target.sendall(line)
-        size = int(line.split(b";")[0], 16)
+        size = int(number, 16)
         if size == 0:
             while line != b"\r\n":       # trailers
                 line = source.line()
@@ -151,36 +168,38 @@ class Frames:
     """Picks the messages an app sends out of a WebSocket connection."""
 
     def __init__(self):
-        self._buffer = b""
-        self._message = b""
+        self._buffer = bytearray()
+        self._message = bytearray()
 
     def feed(self, data: bytes) -> list[bytes]:
+        """An app may send thousands of tiny pieces, so nothing that is already here is copied again for each."""
         self._buffer += data
-        messages = []
-        while len(self._buffer) >= 2:
-            first, second = self._buffer[0], self._buffer[1]
-            size, at = second & 0x7F, 2
+        buffer, messages, start = self._buffer, [], 0
+        while len(buffer) - start >= 2:
+            first, second = buffer[start], buffer[start + 1]
+            size, at = second & 0x7F, start + 2
             if size == 126:
-                size, at = (struct.unpack_from(">H", self._buffer, 2)[0], 4) if len(self._buffer) >= 4 else (0, 1 << 60)
+                size, at = (struct.unpack_from(">H", buffer, at)[0], at + 2) if len(buffer) >= at + 2 else (0, 1 << 60)
             elif size == 127:
-                size, at = (struct.unpack_from(">Q", self._buffer, 2)[0], 10) if len(self._buffer) >= 10 else (0, 1 << 60)
+                size, at = (struct.unpack_from(">Q", buffer, at)[0], at + 8) if len(buffer) >= at + 8 else (0, 1 << 60)
             masked = bool(second & 0x80)
             end = at + (4 if masked else 0) + size
-            if len(self._buffer) < end:
-                if len(self._buffer) > KEEP * 2:
-                    self._buffer = b""      # too large to keep; lose track rather than fill the memory
+            if len(buffer) < end:
+                if len(buffer) - start > KEEP * 2:
+                    start = len(buffer)      # too large to keep; lose track rather than fill the memory
                 break
-            payload = self._buffer[end - size:end]
+            payload = bytes(buffer[end - size:end])
             if masked:
-                mask = self._buffer[at:at + 4]
+                mask = bytes(buffer[at:at + 4])
                 key = int.from_bytes((mask * (size // 4 + 1))[:size], "big")
                 payload = (int.from_bytes(payload, "big") ^ key).to_bytes(size, "big")
-            self._buffer = self._buffer[end:]
+            start = end
             if first & 0x0F in (0, 1, 2):
-                self._message = (self._message + payload)[:KEEP]
+                self._message += payload[:max(0, KEEP - len(self._message))]
                 if first & 0x80:
-                    messages.append(self._message)
-                    self._message = b""
+                    messages.append(bytes(self._message))
+                    self._message.clear()
+        del buffer[:start]
         return messages
 
 
@@ -251,14 +270,15 @@ class Proxy:
     def record(self, exchange: Exchange) -> None:
         with self._lock:
             if len(self.exchanges) == self.exchanges.maxlen:
-                self._kept -= len(self.exchanges[0].body)
+                self._kept -= weight(self.exchanges[0])
             self.exchanges.append(exchange)
-            self._kept += len(exchange.body)
+            self._kept += weight(exchange)
             for old in self.exchanges:
                 if self._kept <= KEEP_TOTAL:
                     break
-                self._kept -= len(old.body)
-                old.body, old.cut = b"", True
+                self._kept -= weight(old)
+                old.body, old.headers, old.url, old.cut = b"", [], old.url[:KEEP_ADDRESS], True
+                self._kept += weight(old)
         self._on_exchange(exchange)
 
     def forget_refusals(self) -> None:
@@ -330,7 +350,7 @@ class _Connection:
         head = stream.head()
         if head is None:
             return
-        line, headers = parse_head(head)
+        line, headers = parse_head(head, strict=True)
         parts = line.split(" ")
         if len(parts) != 3:
             raise ValueError("not HTTP")
@@ -356,7 +376,7 @@ class _Connection:
             stream = Stream(self.client)
             head = stream.head()
             if head is not None:
-                line, headers = parse_head(head)
+                line, headers = parse_head(head, strict=True)
                 self._requests(stream, (host, port, False), "", (head, line, headers))
             return
         if first[:1] != b"\x16" or host in self.proxy.refused:       # not TLS, or an app that wouldn't have it
@@ -379,7 +399,7 @@ class _Connection:
                 self._not_started(host, port, None)
         else:
             self.proxy.worked(host)
-            line, headers = parse_head(head)
+            line, headers = parse_head(head, strict=True)
             self._requests(stream, (host, port, True), secure.version() or "", (head, line, headers))
 
     def _not_started(self, host: str, port: int, exc: Exception | None) -> None:
@@ -425,7 +445,7 @@ class _Connection:
                 head = stream.head()
                 if head is None:
                     return
-                line, headers = parse_head(head)
+                line, headers = parse_head(head, strict=True)
             method, target, version = line.split(" ")
             encrypted = False
             if tunnel:
@@ -480,6 +500,8 @@ class _Connection:
         exchange.address = self.address
 
         drop = HOP_HEADERS | {"expect"} | ({"sec-websocket-extensions"} if websocket else set())   # so messages stay readable
+        if length is None:
+            drop = drop | {"content-length"}        # two answers to how long it is: servers differ in which they believe
         lines = [f"{exchange.method} {path} {version}"] + [f"{k}: {v}" for k, v in headers if k.lower() not in drop]
         head = ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1")
         exchange.sent = len(head)

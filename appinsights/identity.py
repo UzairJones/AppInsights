@@ -70,7 +70,8 @@ def _registry(path: str, name: str) -> str | None:
 
 def _wifi_name() -> str | None:
     try:
-        text = subprocess.run(["netsh", "wlan", "show", "interfaces"], capture_output=True, timeout=10,
+        netsh = os.path.join(winapi.system_folder(), "netsh.exe")
+        text = subprocess.run([netsh, "wlan", "show", "interfaces"], capture_output=True, timeout=10, env=winapi.clean_environment(),
                               creationflags=winapi.CREATE_NO_WINDOW).stdout.decode("mbcs", "replace")
     except (OSError, subprocess.TimeoutExpired):
         return None

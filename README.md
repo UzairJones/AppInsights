@@ -15,7 +15,8 @@ A Windows app that shows what the programs on your computer send, where they sen
 You need Windows 10 or 11 (64-bit). So far it has only been tested on Windows 11.
 
 1. Download the file ending in `setup.exe` from the [latest release](https://github.com/UzairJones/AppInsights/releases/latest)
-   and run it. It doesn't need an administrator password.
+   and run it. Installed just for you, it doesn't need an administrator password. If you plan to measure traffic, installing it
+   for all users is safer: other programs can't change its files then, and measuring runs them as administrator.
 2. Windows may say that it *protected your PC*, because the app isn't signed with a paid certificate. If you downloaded it
    from that page, choose **More info > Run anyway**.
 
@@ -84,9 +85,10 @@ doesn't change its score.
 
 - History (`%LOCALAPPDATA%\AppInsights`) holds places contacted and the *kinds* of details sent, never the details. It is
   deleted after 30 days unless you change that.
-- Contents of requests stay in memory. Passwords and tokens are never shown in full.
+- Contents of requests stay in memory. Passwords and tokens that AppInsights recognises are never shown in full.
 - A browser is inspected in a separate, empty window. Its cookies and history are deleted when you close AppInsights, or at the
   next start if the browser was still busy.
+- *Clear history* also empties the log file, and overwrites what it deletes.
 - The inspection certificate is made fresh each time. Its private key is never written to disk.
 - AppInsights' own code sends nothing unless you turn on name lookups. *Check on VirusTotal* opens your browser with the
   file's fingerprint. The window uses Microsoft WebView2, which can make connections of its own.
@@ -108,6 +110,9 @@ To test and build (the result is in `dist`):
 .venv\Scripts\python -m pytest
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
+
+Building takes Python 3.14 or newer, because the app gets its own copy of Python. After changing a version in the
+`requirements` files, update `packaging\requirements.lock` with the command at its top.
 
 An installer is made too if [Inno Setup](https://jrsoftware.org/isinfo.php) 6.5.2 or newer is installed.
 

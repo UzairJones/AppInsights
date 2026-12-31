@@ -40,6 +40,7 @@ class Store:
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA synchronous=NORMAL")
+        self._db.execute("PRAGMA secure_delete=ON")       # what is deleted is overwritten, not just marked as free
         self._db.executescript(SCHEMA)
 
     def close(self) -> None:
@@ -129,3 +130,10 @@ class Store:
         limit = time.time() - older_than_days * 86400 if older_than_days else float("inf")
         for table in ("places", "findings", "apps"):
             self._many(f"DELETE FROM {table} WHERE last_seen < ?", [(limit,)])
+        with self._lock:
+            if not self._open:
+                return
+            if not older_than_days:
+                self._db.execute("DELETE FROM signatures")       # these name the programs that were used
+                self._db.execute("VACUUM")                       # versions before 1.0.2 only marked things as free
+            self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()      # recent changes are also kept in a second file

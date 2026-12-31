@@ -82,6 +82,9 @@ def environment(base: dict[str, str], port: int, certificate: Path, bundle: Path
 def start(program: str, extra: list[str], port: int, key_hash: str, certificate: Path, bundle: Path,
           profile: Path) -> subprocess.Popen:
     kind = plan(program).kind
+    if winapi.run_as_administrator_by_choice():
+        raise CannotInspect("AppInsights is running as administrator, and a program it starts would get those rights too. "
+                            "Close it and open it the normal way.")
     winapi.kernel32.SetDllDirectoryW(None)    # a packaged AppInsights would pass its own folder on
     try:
         return subprocess.Popen([program, *arguments(kind, port, key_hash, profile), *extra],

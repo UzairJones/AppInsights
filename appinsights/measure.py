@@ -23,6 +23,7 @@ from appinsights import TITLE, etw, winapi
 
 log = logging.getLogger("appinsights.measure")
 FLAG = "--measure"
+PIPE = "\\\\.\\pipe\\appinsights-"      # on this computer: a pipe can also be on another one
 
 
 # ---------------------------------------------------------------- the helper, running as administrator
@@ -91,6 +92,8 @@ def known_names() -> dict[str, list[str]]:
 
 
 def helper_main(pipe: str, key: str) -> int:
+    if not pipe.startswith(PIPE):
+        return 1
     try:
         connection = Client(pipe, family="AF_PIPE", authkey=bytes.fromhex(key))
     except (OSError, EOFError, ValueError, AuthenticationError):
@@ -156,7 +159,7 @@ class Measuring:
                 return True
             self.state, self.problem, self.lost = "starting", "", 0
             run = self._run = threading.Event()
-        pipe = rf"\\.\pipe\appinsights-{os.getpid()}-{secrets.token_hex(8)}"
+        pipe = f"{PIPE}{os.getpid()}-{secrets.token_hex(8)}"
         key = secrets.token_bytes(32)
         try:
             listener = Listener(pipe, family="AF_PIPE", authkey=key)

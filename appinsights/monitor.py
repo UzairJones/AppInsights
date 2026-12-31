@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 import psutil
 
-from appinsights import hosts, pe, programs, security, winapi
+from appinsights import hosts, pe, programs, scanner, security, winapi
 from appinsights.inspect import launch
 from appinsights.store import Store
 
@@ -545,7 +545,7 @@ class Monitor:
                 running = psutil.Process(process.pid)
                 memory += running.memory_info().rss
                 commands.append({"pid": process.pid, "user": process.user, "started": process.started,
-                                 "command": " ".join(running.cmdline())[:600]})
+                                 "command": scanner.conceal(" ".join(running.cmdline()))[:600]})
             except (psutil.Error, OSError):
                 commands.append({"pid": process.pid, "user": process.user, "started": process.started, "command": ""})
         for place in places:

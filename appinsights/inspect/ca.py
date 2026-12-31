@@ -66,6 +66,8 @@ class Authority:
             context = self._contexts.get(host)
             if context is None:
                 context = self._contexts[host] = self._make_context(host)
+                if len(self._contexts) > 500:       # a page can ask for endless made-up names
+                    del self._contexts[next(iter(self._contexts))]
             return context
 
     def _make_context(self, host: str) -> ssl.SSLContext:

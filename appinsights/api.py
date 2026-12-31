@@ -10,13 +10,13 @@ import tempfile
 import threading
 import time
 import webbrowser
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from appinsights import __version__, identity, scanner, winapi
 from appinsights.inspect import launch
 from appinsights.inspect.ca import Authority, TrustStore
-from appinsights.inspect.proxy import Exchange, Proxy
+from appinsights.inspect.proxy import Exchange, Proxy, header, split_host
 from appinsights.measure import Measuring
 from appinsights.monitor import Monitor
 from appinsights.store import Store
@@ -25,6 +25,8 @@ log = logging.getLogger("appinsights.api")
 
 SHOWN_VALUE = 2000      # characters of one field
 SHOWN_FIELDS = 600
+UNSEARCHED = "AppInsights could not search this request, so it may hold details that aren't marked."
+PACKED = "Has a password or sign-in inside, so it isn't shown whole. Its parts are listed separately."
 
 
 class Core:
@@ -77,8 +79,15 @@ class Core:
 
     def _on_exchange(self, exchange: Exchange) -> None:
         app = self.monitor.app_of(exchange.pid)
-        findings = self.scanner.scan_request(exchange.method, exchange.url, exchange.headers, exchange.body) if exchange.method else []
-        self.results[exchange.id] = {"app": app, "findings": findings}
+        findings, url = [], exchange.url
+        try:
+            if exchange.method:
+                findings = self.scanner.scan_request(exchange.method, exchange.url, exchange.headers, exchange.body)
+            url = self.scanner.shown_address(exchange.url)
+        except Exception:           # the app's connection goes on, and the user is told
+            log.exception("a request could not be searched")
+            url, exchange.problem = f"https://{exchange.host}/", exchange.problem or UNSEARCHED
+        self.results[exchange.id] = {"app": app, "findings": findings, "url": url}
         if len(self.results) > 6000:
             for number in sorted(self.results)[:3000]:
                 del self.results[number]
@@ -145,7 +154,7 @@ class Api:
     def show_file(self, key: str) -> bool:
         path = self._path(key)
         if path:
-            explorer = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "explorer.exe")
+            explorer = os.path.join(winapi.windows_folder(), "explorer.exe")
             subprocess.Popen(f'"{explorer}" /select,"{path}"')     # a file name can't contain a quote
         return bool(path)
 
@@ -208,7 +217,7 @@ class Api:
     def _program(self, target: object) -> str:
         """An app's key, or the path of a program the user chose."""
         text = str(target)
-        path = self._path(text) or text
+        path = os.path.normpath(self._path(text) or text)       # //server/x is another way to write \\server\x
         if not os.path.isabs(path) or path.startswith("\\\\"):
             raise launch.CannotInspect("Choose a program on this computer.")
         return path
@@ -226,9 +235,9 @@ class Api:
                 "requests": [self._line(e, names) for e in exchanges[-1000:]]}
 
     def _line(self, e: Exchange, names: dict[str, str]) -> dict:
-        result = self._core.results.get(e.id) or {"app": "", "findings": []}
+        result = self._core.results.get(e.id) or {"app": "", "findings": [], "url": f"https://{e.host}/"}
         return {"id": e.id, "time": e.time, "app": result["app"], "name": names.get(result["app"], "Unknown program"),
-                "method": e.method, "url": e.url[:600],
+                "method": e.method, "url": result["url"][:600],
                 "host": e.host, "status": e.status, "sent": e.sent, "encrypted": e.encrypted, "problem": e.problem,
                 "found": [{"label": f.label, "group": f.group, "form": f.form} for f in result["findings"]]}
 
@@ -237,13 +246,13 @@ class Api:
         exchange = next((e for e in list(proxy.exchanges) if e.id == number), None) if proxy else None
         if exchange is None:
             return None
-        find = self._core.scanner
+        find, work = self._core.scanner, scanner.Work()
         encoding = next((v for k, v in exchange.headers if k.lower() == "content-encoding"), "")
         plain, note = scanner.decode_body(exchange.body, encoding) if exchange.body else (b"", "")
-        path = urlsplit(exchange.url).path
+        path = scanner.split_address(find.shown_address(exchange.url)).path
         fields = [{"where": "Address", "name": "path", "value": path[:SHOWN_VALUE], "cut": len(path) > SHOWN_VALUE, "found": []}] if path.strip("/") else []
         seen = set()
-        for field in find.fields(exchange.url, exchange.headers, exchange.body):
+        for field in find.fields(exchange.url, exchange.headers, exchange.body, work):
             if (field.where, field.name, field.value) in seen or field.name == "host":
                 continue
             seen.add((field.where, field.name, field.value))
@@ -254,13 +263,18 @@ class Api:
             if field.where == "Address" and field.name == "path" and not findings:
                 continue        # already there as part of the whole path
             secret = next((f for f in findings if f.group == scanner.SECRET), None)
-            value = secret.sample if secret else field.value
+            value = secret.sample if secret else PACKED if find.is_secret(field) else scanner.conceal(field.value)
             readable = sum(c.isprintable() or c in "\r\n\t" for c in value[:SHOWN_VALUE])
             if value and readable < 0.85 * min(len(value), SHOWN_VALUE):
                 value = f"Data in a format AppInsights can't read ({len(field.value):,} characters)"
             fields.append({"where": field.where, "name": field.name, "value": value[:SHOWN_VALUE],
                            "cut": len(value) > SHOWN_VALUE,
                            "found": [{"label": f.label, "group": f.group, "form": f.form} for f in findings]})
+        if work.short:
+            note = note or "Too much was packed inside this request to search all of it."
+        asked = _other_host(exchange)
+        if asked:
+            note = note or f"It connected to {exchange.host}, but asked for {asked} there. Some apps do that to hide where they go."
         if exchange.cut:
             note = note or "This request was too long to keep whole."
         service = self._core.monitor._place("", {"address": exchange.address, "port": exchange.port, "host": exchange.host})
@@ -271,6 +285,7 @@ class Api:
     def clear_requests(self) -> None:
         if self._core.proxy:
             self._core.proxy.clear()
+            self._core.results.clear()
 
     def set_trust(self, on: bool) -> bool:
         """Windows shows its own question for each change. Returns how it ended up."""
@@ -309,6 +324,7 @@ class Api:
     def clear_history(self) -> None:
         self._core.store.forget()
         self._core.monitor.forget()
+        _empty_log()
 
     def export(self) -> str | None:
         """Everything in the history, as a spreadsheet file. Returns where it was saved."""
@@ -323,6 +339,25 @@ class Api:
         path = chosen if isinstance(chosen, str) else chosen[0]
         write_history(self._core, path)
         return path
+
+
+def _other_host(exchange: Exchange) -> str:
+    """The site the request itself names, if that isn't the one it was sent to."""
+    try:
+        asked = split_host(header(exchange.headers, "host"), 0)[0].lower()
+    except ValueError:
+        return ""
+    return "" if asked.rstrip(".") == exchange.host.lower().rstrip(".") else asked
+
+
+def _empty_log() -> None:
+    """The log names places too."""
+    for handler in logging.getLogger().handlers:
+        if isinstance(handler, RotatingFileHandler) and handler.stream:
+            with handler.lock:
+                handler.stream.seek(0)
+                handler.stream.truncate()
+                Path(handler.baseFilename + ".1").unlink(missing_ok=True)
 
 
 def write_history(core: Core, path: str) -> None:

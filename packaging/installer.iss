@@ -1,5 +1,6 @@
 ; Inno Setup 6 script. Run it through packaging\build.ps1, which passes AppVersion.
-; Installs for the current user only, so no administrator password is needed.
+; Installs for the current user, without an administrator password, unless someone chooses to install it for everyone.
+; That is the safer place for who uses measuring: no other program can change the files that then run as administrator.
 #ifndef AppVersion
   #error Run packaging\build.ps1, or pass /DAppVersion=x.y.z
 #endif
@@ -14,7 +15,8 @@ AppPublisherURL=https://uzairjones.github.io/AppInsights/
 AppSupportURL=https://github.com/UzairJones/AppInsights/issues
 VersionInfoVersion={#AppVersion}
 PrivilegesRequired=lowest
-DefaultDirName={localappdata}\Programs\AppInsights
+PrivilegesRequiredOverridesAllowed=dialog commandline
+DefaultDirName={autopf}\AppInsights
 DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible

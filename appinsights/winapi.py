@@ -28,6 +28,7 @@ INVALID_HANDLE = ctypes.c_void_p(-1).value
 kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
 kernel32.OpenProcess.restype = wintypes.HANDLE
 kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+kernel32.GetCurrentProcess.restype = wintypes.HANDLE
 kernel32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
                                  wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
 kernel32.CreateFileW.restype = wintypes.HANDLE
@@ -38,20 +39,52 @@ advapi32.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c
                                          ctypes.POINTER(wintypes.DWORD)]
 
 
+# ---------------------------------------------------------------- Windows' own folders and programs
+
+kernel32.GetSystemDirectoryW.argtypes = kernel32.GetSystemWindowsDirectoryW.argtypes = [wintypes.LPWSTR, wintypes.UINT]
+
+
+def _ask_folder(question) -> str:
+    folder = ctypes.create_unicode_buffer(260)
+    if not 0 < question(folder, 260) < 260:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return folder.value
+
+
+def system_folder() -> str:
+    """Asked of Windows, because any program can change the user's SystemRoot variable."""
+    return _ask_folder(kernel32.GetSystemDirectoryW)
+
+
+def windows_folder() -> str:
+    return _ask_folder(kernel32.GetSystemWindowsDirectoryW)
+
+
+def clean_environment() -> dict[str, str]:
+    """For Windows' own programs. The user's variables also reach the measuring helper, which runs as administrator, and
+    some of them make a program load any file they name (COR_PROFILER_PATH, PSModulePath). So nothing that could name a
+    program or a folder with programs is passed on, only where to keep temporary files and personal settings."""
+    windows, system = windows_folder(), system_folder()
+    kept = {name: os.environ[name] for name in ("TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "USERNAME", "USERDOMAIN",
+                                                "COMPUTERNAME") if name in os.environ}
+    return {**kept, "SystemRoot": windows, "windir": windows, "SystemDrive": windows[:2], "PATHEXT": ".COM;.EXE",
+            "ComSpec": os.path.join(system, "cmd.exe"), "PATH": ";".join((system, windows, os.path.join(system, "Wbem"))),
+            # Without this, PowerShell looks for commands in the user's Documents folder first
+            "PSModulePath": os.path.join(system, r"WindowsPowerShell\v1.0\Modules")}
+
+
 # ---------------------------------------------------------------- PowerShell
 
 def powershell(script: str, stdin: object = None, timeout: float = 60):
     """Run a fixed script and return the JSON it prints. Values go in through stdin, never into the script."""
-    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}  # PowerShell 7's breaks 5.1
-    folder = ctypes.create_unicode_buffer(260)      # asked of Windows: any program can change the user's SystemRoot variable
-    kernel32.GetSystemDirectoryW(folder, 260)
-    exe = os.path.join(folder.value, r"WindowsPowerShell\v1.0\powershell.exe")
+    exe = os.path.join(system_folder(), r"WindowsPowerShell\v1.0\powershell.exe")
     prefix = ("$ErrorActionPreference='SilentlyContinue';$ProgressPreference='SilentlyContinue';"
               "$u=New-Object System.Text.UTF8Encoding $false;[Console]::InputEncoding=$u;[Console]::OutputEncoding=$u;")
     done = subprocess.run([exe, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
                            prefix + script],
                           input=json.dumps(stdin).encode() if stdin is not None else b"",
-                          capture_output=True, timeout=timeout, creationflags=CREATE_NO_WINDOW, env=env)
+                          capture_output=True, timeout=timeout, creationflags=CREATE_NO_WINDOW, env=clean_environment(),
+                          cwd=system_folder())
     text = done.stdout.decode("utf-8", "replace").strip().lstrip("\ufeff")
     if not text and done.returncode:
         raise RuntimeError("PowerShell: " + done.stderr.decode("utf-8", "replace").strip()[:500])
@@ -60,15 +93,13 @@ def powershell(script: str, stdin: object = None, timeout: float = 60):
 
 # ---------------------------------------------------------------- processes and folders
 
-def _token_elevated(process: int) -> bool | None:
+def _token_number(process: int, question: int) -> int | None:
     token = wintypes.HANDLE()
     if not advapi32.OpenProcessToken(process, 0x0008, ctypes.byref(token)):  # TOKEN_QUERY
         return None
     try:
         value, size = wintypes.DWORD(), wintypes.DWORD()
-        if not advapi32.GetTokenInformation(token, 20, ctypes.byref(value), 4, ctypes.byref(size)):  # TokenElevation
-            return None
-        return bool(value.value)
+        return value.value if advapi32.GetTokenInformation(token, question, ctypes.byref(value), 4, ctypes.byref(size)) else None
     finally:
         kernel32.CloseHandle(token)
 
@@ -79,9 +110,16 @@ def is_elevated(pid: int | None = None) -> bool | None:
     if not handle:
         return None
     try:
-        return _token_elevated(handle)
+        elevated = _token_number(handle, 20)      # TokenElevation
+        return None if elevated is None else bool(elevated)
     finally:
         kernel32.CloseHandle(handle)
+
+
+def run_as_administrator_by_choice() -> bool:
+    """Whether this program got administrator rights that the user's other programs don't have. Without User Account
+    Control everything has them, and then there is nothing to choose."""
+    return _token_number(kernel32.GetCurrentProcess(), 18) == 2      # TokenElevationType, Full
 
 
 def process_path(pid: int) -> str | None:
@@ -171,8 +209,7 @@ def version_details(path: str) -> dict[str, str]:
 
 def looked_up_names() -> dict[str, list[str]]:
     """Address -> the names that programs on this computer looked up for it. No lookup leaves the computer.
-    Recent versions of Windows 11 only show the list to administrators. The module is loaded from Windows' own folder,
-    not the user's, because this also runs in the measuring helper."""
+    Recent versions of Windows 11 only show the list to administrators."""
     rows = powershell('Import-Module "$PSHOME\\Modules\\DnsClient\\DnsClient.psd1";'
                       'ConvertTo-Json -Compress @(Get-DnsClientCache | Select-Object Entry,Data)') or []
     asked, addresses = {}, {}       # an alias -> the names that lead to it, and an address -> the names that end at it

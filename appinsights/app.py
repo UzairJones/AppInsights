@@ -105,6 +105,7 @@ def show(folder: Path) -> int:
     import webview
 
     from appinsights.api import Api, Core
+    from appinsights.pages import Pages
 
     store = Store(folder / "history.db")
     core = Core(store, folder)
@@ -126,7 +127,7 @@ def show(folder: Path) -> int:
 
     core.start()
     try:
-        webview.start(ready, private_mode=True, icon=str(ICON))
+        webview.start(ready, private_mode=True, icon=str(ICON), server=Pages)
     finally:
         core.stop()
         store.close()
