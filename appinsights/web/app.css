@@ -56,7 +56,7 @@ svg.icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-w
 
 main { display: flex; flex-direction: column; overflow-y: auto; min-width: 0; outline: none; background: var(--frame); scrollbar-gutter: stable; scrollbar-color: #7e6ba8 var(--frame); }
 main > p { padding: 24px var(--side); color: var(--frame-soft); }
-.page { flex: 1 0 auto; padding: 22px var(--side) 40px; border-radius: 22px 22px 0 0; background: var(--paper); }
+.page { flex: 1 0 auto; padding: 22px var(--side) 40px; border-radius: 22px 22px 0 0; background: var(--paper); scrollbar-color: #7e6ba8 transparent; }
 @media (prefers-color-scheme: dark) { .page { padding-top: 4px; } }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px var(--gap); padding: 24px var(--side) 22px; color: var(--on-frame); }
 .head > div:not(.actions) { flex: 1 1 280px; min-width: 0; }
