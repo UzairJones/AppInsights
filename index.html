@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="See what your apps send away: packets leave an app window and a magnifying glass finds personal details in one of them">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AppInsights","description":"A Windows app that shows which programs go online, who they contact, what they send about you, and how well each one is protected.","url":"https://uzairjones.github.io/AppInsights/","image":"https://uzairjones.github.io/AppInsights/social.png","applicationCategory":"SecurityApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.1","downloadUrl":"https://github.com/UzairJones/AppInsights/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"ZAR"},"author":{"@type":"Person","name":"Uzair Jones","url":"https://github.com/UzairJones"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AppInsights","description":"A Windows app that shows which programs go online, who they contact, what they send about you, and how well each one is protected.","url":"https://uzairjones.github.io/AppInsights/","image":"https://uzairjones.github.io/AppInsights/social.png","applicationCategory":"SecurityApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.2","downloadUrl":"https://github.com/UzairJones/AppInsights/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"ZAR"},"author":{"@type":"Person","name":"Uzair Jones","url":"https://github.com/UzairJones"}}</script>
 <style>
 @font-face { font-family: Overpass; src: url(overpass-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; ascent-override: 98%; descent-override: 28%; }
 :root { color-scheme: light; --purple: #7c3aed; --link: #6d28d9; --packet: #9b5cff; --lane: #1f1236; --on-black: #ddd6e8; --tint: #efe6ff; --line: #d8d2e0; }
@@ -193,10 +193,10 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
       <div>
         <p class="lead">AppInsights is a Windows app that shows which programs go online, who they contact and how well each one is protected. Start an app from it, and you can read what that app sends.</p>
         <div class="acts">
-          <a class="btn" href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.1/AppInsights-1.0.1-setup.exe">Download for Windows</a>
+          <a class="btn" href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.2/AppInsights-1.0.2-setup.exe">Download for Windows</a>
           <a class="btn line" href="https://github.com/UzairJones/AppInsights">Source code</a>
         </div>
-        <p class="fine">Version 1.0.1, 17 MB. For Windows 10 or 11 (64-bit), so far only tested on Windows 11.</p>
+        <p class="fine">Version 1.0.2, 17 MB. For Windows 10 or 11 (64-bit), so far only tested on Windows 11.</p>
       </div>
     </div>
     <figure class="trace">
@@ -317,7 +317,7 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
         <ul class="dash">
           <li>What requests contain stays in memory, and is gone when you close AppInsights.</li>
           <li>The history on your computer holds places and kinds of details, never the details themselves. It’s deleted after 30 days unless you change that.</li>
-          <li>Passwords and sign-in tokens are never shown in full.</li>
+          <li>Passwords and sign-in tokens that AppInsights recognises are never shown in full.</li>
           <li>AppInsights’ own code sends nothing unless you turn on name lookups. Its window uses Microsoft WebView2, which can make connections of its own.</li>
         </ul>
       </div>
@@ -356,11 +356,11 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
       <div>
         <h2>Get started</h2>
         <ol class="steps">
-          <li><a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.1/AppInsights-1.0.1-setup.exe">Download the installer</a> and run it. You don’t need an administrator password.</li>
+          <li><a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.2/AppInsights-1.0.2-setup.exe">Download the installer</a> and run it. Installed just for you, it doesn’t need an administrator password. If you plan to measure traffic, installing it for all users is safer: other programs can’t change its files then.</li>
           <li>Windows may say that it <em>protected your PC</em>, because the app isn’t signed with a paid certificate. If you downloaded it from here, choose <b>More info</b>, then <b>Run anyway</b>.</li>
           <li>Open AppInsights. It starts watching straight away. Choose an app to see where it connects.</li>
         </ol>
-        <p>To run it without installing, <a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.1/AppInsights-1.0.1-windows.zip">download the zip</a>, unpack it and start <code>AppInsights.exe</code>.</p>
+        <p>To run it without installing, <a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.2/AppInsights-1.0.2-windows.zip">download the zip</a>, unpack it and start <code>AppInsights.exe</code>.</p>
       </div>
       <div>
         <h3>Or run it from the source</h3>
