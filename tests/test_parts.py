@@ -197,6 +197,30 @@ def test_history_is_saved_where_the_user_may_save():
     assert os.path.isabs(folder) and os.path.isdir(folder) and winapi.folder_writable(folder)
 
 
+def test_icons_are_whole_on_a_scaled_screen():
+    """At 150% Windows hands out bigger icons than usual. Only part of them was read, so they looked cut off."""
+    import ctypes
+    import zlib
+
+    from appinsights import winapi
+
+    aware = ctypes.windll.user32.SetThreadDpiAwarenessContext
+    aware.argtypes, aware.restype = [ctypes.c_void_p], ctypes.c_void_p
+    before = aware(-4)                                   # as the app's own window is
+    try:
+        picture = winapi.icon_png(winapi.__file__.replace("winapi.py", "appinsights.ico"))
+    finally:
+        aware(before)
+    width, height = struct.unpack(">II", picture[16:24])
+    rows = zlib.decompressobj().decompress(picture[picture.index(b"IDAT") + 4:])
+    seen = [[rows[y * (width * 4 + 1) + x * 4 + 4] > 0 for x in range(width)] for y in range(height)]
+    assert width == height == 96
+    for lines in (seen, list(zip(*seen))):               # the icon is a square, as far from one edge as from the other
+        filled = [n for n, line in enumerate(lines) if any(line)]
+        assert abs(filled[0] - (len(lines) - 1 - filled[-1])) <= 1
+        assert not (lines[filled[0]][filled[0]] or lines[filled[-1]][filled[-1]])      # with round corners
+
+
 def test_no_two_companies_claim_the_same_address():
     blocks = sorted(hosts._BLOCKS)
     furthest = {}

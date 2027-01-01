@@ -243,8 +243,9 @@ class _BitmapHeader(ctypes.Structure):
                 ("used", wintypes.DWORD), ("important", wintypes.DWORD)]
 
 
-shell32.ExtractIconExW.argtypes = [wintypes.LPCWSTR, ctypes.c_int, ctypes.POINTER(wintypes.HICON),
-                                   ctypes.POINTER(wintypes.HICON), wintypes.UINT]
+user32.PrivateExtractIconsW.argtypes = [wintypes.LPCWSTR, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                        ctypes.POINTER(wintypes.HICON), ctypes.POINTER(wintypes.UINT),
+                                        wintypes.UINT, wintypes.UINT]
 user32.GetIconInfo.argtypes = [wintypes.HICON, ctypes.POINTER(_IconInfo)]
 user32.DestroyIcon.argtypes = [wintypes.HICON]
 user32.GetDC.argtypes = [wintypes.HWND]
@@ -264,16 +265,15 @@ def png(width: int, height: int, rgba: bytes) -> bytes:
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
-def icon_png(path: str) -> bytes | None:
-    """The program's own 32x32 icon, or None if it has none."""
-    large = wintypes.HICON()
-    if shell32.ExtractIconExW(path, 0, ctypes.byref(large), None, 1) < 1 or not large:
+def icon_png(path: str, size: int = 96) -> bytes | None:
+    """The program's own icon, or None if it has none. Asked for in one size, because the usual one depends on the screen."""
+    icon, number = wintypes.HICON(), wintypes.UINT()
+    if user32.PrivateExtractIconsW(path, 0, size, size, ctypes.byref(icon), ctypes.byref(number), 1, 0) != 1 or not icon:
         return None
     info, dc = _IconInfo(), None
     try:
-        if not user32.GetIconInfo(large, ctypes.byref(info)) or not info.color:
+        if not user32.GetIconInfo(icon, ctypes.byref(info)) or not info.color:
             return None
-        size = 32
         header = _BitmapHeader(size=40, width=size, height=-size, planes=1, bits=32)
         pixels = ctypes.create_string_buffer(size * size * 4)
         dc = user32.GetDC(None)
@@ -290,7 +290,7 @@ def icon_png(path: str) -> bytes | None:
         for bitmap in (info.color, info.mask):
             if bitmap:
                 gdi32.DeleteObject(bitmap)
-        user32.DestroyIcon(large)
+        user32.DestroyIcon(icon)
 
 
 # ---------------------------------------------------------------- windows
