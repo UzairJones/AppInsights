@@ -1,385 +1,385 @@
 WEBVTT
 
-00:00.712 --> 00:05.394
+00:00.710 --> 00:05.392
 This is AppInsights. It shows what the programs on your Windows computer send,
 
-00:05.394 --> 00:08.695
+00:05.392 --> 00:08.693
 where they send it, and how well each one is protected.
 
-00:08.980 --> 00:10.548
+00:08.977 --> 00:10.545
 This guide covers all of it,
 
-00:10.548 --> 00:14.077
+00:10.545 --> 00:14.074
 from installing the app to reading what a program really sends.
 
-00:14.367 --> 00:16.780
+00:14.372 --> 00:16.785
 The computer in this video is made up,
 
-00:16.780 --> 00:20.716
+00:16.785 --> 00:20.721
 and so are its owner and its apps. AppInsights itself is real.
 
-00:21.848 --> 00:25.489
+00:21.839 --> 00:25.480
 Download the installer from the AppInsights website, and run it.
 
-00:25.780 --> 00:28.457
+00:25.774 --> 00:28.451
 Windows may say that it protected your PC,
 
-00:28.457 --> 00:31.835
+00:28.451 --> 00:31.830
 because the app isn’t signed with a paid certificate.
 
-00:31.835 --> 00:36.297
+00:31.830 --> 00:36.292
 If the file came from that website, choose More info, then Run anyway.
 
-00:36.582 --> 00:40.928
+00:36.586 --> 00:40.933
 The installer then asks who it’s for. If you install it only for yourself,
 
-00:40.928 --> 00:43.336
+00:40.933 --> 00:43.341
 you don’t need an administrator password.
 
-00:43.632 --> 00:49.174
+00:43.638 --> 00:49.180
 If you plan to measure traffic, choose all users instead. Windows asks for permission,
 
-00:49.174 --> 00:53.170
+00:49.180 --> 00:53.176
 and after that other programs can’t change AppInsights’ files.
 
-00:53.464 --> 00:57.101
+00:53.470 --> 00:57.107
 If you’d rather not install anything, get the zip instead.
 
-00:57.101 --> 01:00.174
+00:57.107 --> 01:00.180
 Unpack it, and start AppInsights from its folder.
 
-01:00.459 --> 01:04.121
+01:00.472 --> 01:04.135
 AppInsights starts watching right away, and stops when you close it.
 
-01:05.248 --> 01:08.864
+01:05.253 --> 01:08.869
 AppInsights opens on the Apps page. At the top you see how
 
-01:08.864 --> 01:12.418
+01:08.869 --> 01:12.423
 many apps are online right now, and how many need a look.
 
-01:12.700 --> 01:16.080
+01:12.704 --> 01:16.084
 Each row is an app. Protection is a score out of a hundred.
 
-01:16.363 --> 01:19.822
+01:16.365 --> 01:19.823
 It depends on how the program is signed, built and installed,
 
-01:19.822 --> 01:22.770
+01:19.823 --> 01:22.771
 and on whether it sends anything without encryption.
 
-01:23.065 --> 01:25.774
+01:23.054 --> 01:25.763
 Contacted shows who the app has connected to.
 
-01:26.060 --> 01:30.221
+01:26.054 --> 01:30.215
 Details sent shows what AppInsights found inside an app’s traffic.
 
-01:30.221 --> 01:34.823
+01:30.215 --> 01:34.817
 Not inspected means that it hasn’t looked yet. We’ll do that in part six.
 
-01:35.104 --> 01:38.404
+01:35.103 --> 01:38.403
 A red tag means that the app sends something without encryption.
 
-01:38.914 --> 01:41.681
+01:38.918 --> 01:41.684
 The buttons above the list choose which apps you see.
 
-01:41.681 --> 01:44.082
+01:41.684 --> 01:44.086
 You start with the ones that have been online.
 
-01:44.365 --> 01:46.862
+01:44.369 --> 01:46.865
 Running shows every program that’s open now.
 
-01:47.148 --> 01:49.493
+01:47.151 --> 01:49.496
 Needs a look shows the ones to check first.
 
-01:49.781 --> 01:51.880
+01:49.787 --> 01:51.886
 And All adds everything that’s installed.
 
-01:52.165 --> 01:56.541
+01:52.183 --> 01:56.559
 You can also search for an app, its maker, or a place it contacted.
 
-01:56.541 --> 02:00.721
+01:56.559 --> 02:00.739
 Type Amazon, and you see every app that has connected to Amazon.
 
-02:02.147 --> 02:05.517
+02:02.168 --> 02:05.539
 WeatherBar has the lowest score. Click it to find out why.
 
-02:05.815 --> 02:08.975
+02:05.821 --> 02:08.981
 Every check is listed, worst first, with the points it cost.
 
-02:09.263 --> 02:12.296
+02:09.269 --> 02:12.302
 Nobody signed this file, so nothing proves who made it.
 
-02:12.578 --> 02:14.962
+02:12.586 --> 02:14.970
 It also uses an unencrypted connection,
 
-02:14.962 --> 02:18.937
+02:14.970 --> 02:18.945
 and it was built without some common protections against attacks.
 
-02:19.217 --> 02:21.495
+02:19.237 --> 02:21.514
 On the left are the places it contacted,
 
-02:21.495 --> 02:24.228
+02:21.514 --> 02:24.247
 with the connection that isn’t encrypted in red.
 
-02:24.736 --> 02:28.241
+02:24.753 --> 02:28.257
 Further down, Check on VirusTotal opens a website where
 
-02:28.241 --> 02:31.809
+02:28.257 --> 02:31.825
 you can see what many virus scanners say about the file.
 
-02:31.809 --> 02:35.122
+02:31.825 --> 02:35.138
 Only the file’s fingerprint is sent, never the file.
 
-02:35.411 --> 02:37.601
+02:35.418 --> 02:37.609
 Under About you find where the file is,
 
-02:37.601 --> 02:39.904
+02:37.609 --> 02:39.912
 how big it is, and when it was installed.
 
-02:40.193 --> 02:42.665
+02:40.201 --> 02:42.673
 Show file, at the top, opens its folder.
 
-02:43.796 --> 02:46.224
+02:43.796 --> 02:46.223
 The Connections page lists every connection
 
-02:46.224 --> 02:48.539
+02:46.223 --> 02:48.538
 that’s open at this moment, newest first.
 
-02:48.831 --> 02:52.109
+02:48.823 --> 02:52.102
 You see the app, who it’s connected to, how, and since when.
 
-02:52.398 --> 02:56.577
+02:52.396 --> 02:56.575
 Save history as spreadsheet writes down everything recorded so far,
 
-02:56.577 --> 02:58.449
+02:56.575 --> 02:58.446
 in a file that Excel can open.
 
-02:58.729 --> 03:02.953
+02:58.726 --> 03:02.950
 For now you mostly see addresses, and whose network they belong to.
 
-03:02.953 --> 03:07.367
+03:02.950 --> 03:07.363
 To see names, AppInsights needs your permission. That’s the next part.
 
-03:08.997 --> 03:12.340
+03:08.982 --> 03:12.325
 Choose Measure traffic. The button is on the Apps page too.
 
-03:12.629 --> 03:16.442
+03:12.622 --> 03:16.435
 Windows asks for permission, because only an administrator
 
-03:16.442 --> 03:19.861
+03:16.435 --> 03:19.854
 may follow the traffic of every program. Choose Yes.
 
-03:20.629 --> 03:24.832
+03:20.599 --> 03:24.802
 A small helper now counts how much each program sends and receives,
 
-03:24.832 --> 03:28.659
+03:24.802 --> 03:28.629
 and reads the names they look up. It never sees the contents.
 
-03:28.947 --> 03:31.639
+03:28.910 --> 03:31.602
 When a program looks up a name, you see it here.
 
-03:31.639 --> 03:34.779
+03:31.602 --> 03:34.742
 Connections that were already open may stay without one.
 
-03:35.065 --> 03:38.734
+03:35.030 --> 03:38.699
 Probably means that the name was looked up for this address,
 
-03:38.734 --> 03:42.098
+03:38.699 --> 03:42.063
 but maybe by another program. It’s likely, not certain.
 
-03:42.380 --> 03:44.616
+03:42.356 --> 03:44.591
 Browsers look names up by themselves,
 
-03:44.616 --> 03:47.515
+03:44.591 --> 03:47.491
 so for a browser you often see only the network.
 
-03:48.031 --> 03:50.386
+03:47.992 --> 03:50.346
 The Apps page now has a new column, Sent.
 
-03:50.682 --> 03:54.523
+03:50.629 --> 03:54.471
 Cloudbox has sent the most. It copies your files to the internet,
 
-03:54.523 --> 03:58.424
+03:54.471 --> 03:58.372
 so that makes sense. A weather app that sends that much would not.
 
-03:58.714 --> 04:02.548
+03:58.662 --> 04:02.496
 When a name belongs to a tracking service, an amber tag says so.
 
-04:02.830 --> 04:06.561
+04:02.782 --> 04:06.512
 Measuring goes on until you stop it or close AppInsights.
 
-04:06.561 --> 04:09.506
+04:06.512 --> 04:09.457
 Windows asks again every time you turn it on.
 
-04:10.629 --> 04:14.422
+04:10.579 --> 04:14.372
 So far you’ve seen where data goes. This part shows what’s in it.
 
-04:14.715 --> 04:16.304
+04:14.669 --> 04:16.259
 Open an app, such as Notely,
 
-04:16.304 --> 04:19.484
+04:16.259 --> 04:19.438
 which is for taking notes, and choose See what it sends.
 
-04:19.781 --> 04:22.334
+04:19.727 --> 04:22.279
 AppInsights has to start the app itself,
 
-04:22.334 --> 04:26.291
+04:22.279 --> 04:26.236
 so close it first if it’s open. Then choose Start and inspect.
 
-04:26.581 --> 04:30.838
+04:26.530 --> 04:30.787
 Now use the app as you normally would. Here we open some notes, and sign in.
 
-04:31.127 --> 04:34.217
+04:31.073 --> 04:34.164
 Each request appears in the list, newest first.
 
-04:34.217 --> 04:37.636
+04:34.164 --> 04:37.583
 Purple tags mark details about you or your computer.
 
-04:38.145 --> 04:41.742
+04:38.087 --> 04:41.684
 This one is a crash report, sent to a company called Sentry.
 
-04:42.027 --> 04:45.140
+04:41.978 --> 04:45.091
 It contains the computer’s name, and an email address.
 
-04:45.424 --> 04:48.672
+04:45.383 --> 04:48.631
 This long code is the address of the network card,
 
-04:48.672 --> 04:53.219
+04:48.631 --> 04:53.178
 scrambled into what’s called a hash. AppInsights recognises it anyway.
 
-04:53.513 --> 04:56.247
+04:53.460 --> 04:56.194
 Here Notely signs in. That takes a password,
 
-04:56.247 --> 05:00.347
+04:56.194 --> 05:00.294
 so it isn’t marked as a problem, and AppInsights hides most of it.
 
-05:00.631 --> 05:02.784
+05:00.578 --> 05:02.731
 This one deserves your attention.
 
-05:02.784 --> 05:05.721
+05:02.731 --> 05:05.668
 Notely checks for updates without encryption,
 
-05:05.721 --> 05:08.461
+05:05.668 --> 05:08.409
 and it sends the Windows machine ID along,
 
-05:08.461 --> 05:11.006
+05:08.409 --> 05:10.953
 a number that identifies this computer.
 
-05:11.515 --> 05:15.154
+05:11.452 --> 05:15.091
 Some apps also make connections that go around the inspector.
 
-05:15.154 --> 05:18.435
+05:15.091 --> 05:18.372
 AppInsights lists them, so you know what you can’t see.
 
-05:18.729 --> 05:21.440
+05:18.652 --> 05:21.362
 Restart the app when you’re done. Until then,
 
-05:21.440 --> 05:24.211
+05:21.362 --> 05:24.133
 it can only connect while AppInsights is open.
 
-05:24.497 --> 05:26.895
+05:24.424 --> 05:26.822
 Everything you read here stays in memory.
 
-05:26.895 --> 05:30.055
+05:26.822 --> 05:29.982
 It’s gone when you choose Clear, or close AppInsights.
 
-05:30.348 --> 05:34.299
+05:30.274 --> 05:34.225
 You can also start on this page, and choose any program file yourself.
 
-05:35.431 --> 05:40.272
+05:35.343 --> 05:40.185
 Most traffic is encrypted. To read it, AppInsights makes its own certificate,
 
-05:40.272 --> 05:42.976
+05:40.185 --> 05:42.888
 and the app you inspect has to accept that.
 
-05:43.264 --> 05:46.623
+05:43.184 --> 05:46.544
 Browsers and many other apps do. Some, such as Git,
 
-05:46.623 --> 05:49.588
+05:46.544 --> 05:49.509
 only accept certificates that Windows trusts.
 
-05:49.880 --> 05:53.716
+05:49.794 --> 05:53.630
 So if an app reports a security error, choose Trust, and try again.
 
-05:54.014 --> 05:57.843
+05:53.930 --> 05:57.759
 Windows asks if you want to install the certificate. Choose Yes.
 
-05:59.011 --> 06:02.037
+05:58.928 --> 06:01.954
 The key that goes with it is never written to your disk,
 
-06:02.037 --> 06:04.091
+06:01.954 --> 06:04.007
 and it’s gone when AppInsights closes.
 
-06:04.380 --> 06:06.556
+06:04.289 --> 06:06.465
 When you’re done, choose Stop trusting.
 
-06:06.556 --> 06:08.844
+06:06.465 --> 06:08.753
 Windows asks you to confirm that as well.
 
-06:10.095 --> 06:12.785
+06:10.012 --> 06:12.701
 If you forget, you can still remove it in Settings.
 
-06:14.304 --> 06:17.403
+06:14.224 --> 06:17.322
 This page lists what could identify you: your name,
 
-06:17.403 --> 06:20.380
+06:17.322 --> 06:20.299
 the computer’s name, its serial number, and more.
 
-06:20.676 --> 06:24.142
+06:20.593 --> 06:24.059
 AppInsights looks for all of these in the requests it reads,
 
-06:24.142 --> 06:26.222
+06:24.059 --> 06:26.138
 even when they’re hashed or encoded.
 
-06:26.512 --> 06:29.507
+06:26.423 --> 06:29.419
 The values stay hidden until you choose Show values.
 
-06:29.797 --> 06:32.012
+06:29.703 --> 06:31.918
 On the right you see which app sent what.
 
-06:32.012 --> 06:34.443
+06:31.918 --> 06:34.350
 Click its name to see where each detail went.
 
-06:36.762 --> 06:40.196
+06:36.687 --> 06:40.121
 The last page is Settings. This is where you stop measuring.
 
-06:40.477 --> 06:45.280
+06:40.405 --> 06:45.208
 Look up names of addresses asks your DNS server who an address belongs to.
 
-06:45.280 --> 06:49.239
+06:45.208 --> 06:49.166
 It’s off, because it makes AppInsights itself send something.
 
-06:49.519 --> 06:54.566
+06:49.453 --> 06:54.500
 History is kept for thirty days, unless you choose otherwise. It holds the places,
 
-06:54.566 --> 06:58.875
+06:54.500 --> 06:58.809
 and the kinds of details that were sent, never the details themselves.
 
-06:59.170 --> 07:00.996
+06:59.094 --> 07:00.921
 Clear history deletes all of it.
 
-07:01.277 --> 07:04.209
+07:01.203 --> 07:04.135
 And if Windows is set to dark, so is AppInsights.
 
-07:05.942 --> 07:09.584
+07:05.858 --> 07:09.500
 There are a few things to keep in mind. A high score means that
 
-07:09.584 --> 07:13.284
+07:09.500 --> 07:13.200
 a program is well protected. It doesn’t mean that it’s harmless.
 
-07:13.582 --> 07:17.368
+07:13.491 --> 07:17.278
 Firefox, and apps from the Microsoft Store, can’t be inspected.
 
-07:17.655 --> 07:20.996
+07:17.573 --> 07:20.915
 If an app encrypts details itself before it sends them,
 
-07:20.996 --> 07:23.001
+07:20.915 --> 07:22.920
 AppInsights can’t recognise them.
 
-07:23.283 --> 07:26.518
+07:23.201 --> 07:26.436
 And unless you measure, very short connections can be missed.
 
-07:27.426 --> 07:29.517
+07:27.340 --> 07:29.431
 Start with the apps that need a look,
 
-07:29.517 --> 07:33.303
+07:29.431 --> 07:33.217
 and then inspect the ones you’re curious about. That’s AppInsights.
