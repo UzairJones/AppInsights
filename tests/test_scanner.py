@@ -2,6 +2,7 @@ import base64
 import gzip
 import hashlib
 import json
+import time
 
 import pytest
 
@@ -91,3 +92,9 @@ def test_unreadable_compression_is_reported_not_guessed():
 def test_a_compression_bomb_stays_small():
     plain, _ = decode_body(gzip.compress(b"\0" * 100_000_000, 9), "gzip")
     assert len(plain) <= 8 * 1024 * 1024
+
+
+def test_a_text_full_of_details_is_searched_quickly(facts):
+    started = time.perf_counter()
+    assert scan(facts, b"thandi@example.co.za 192.168.1.23 " * 50_000, kind="text/plain") == {("email", "as is"), ("ip_1", "as is")}
+    assert time.perf_counter() - started < 10       # it once took minutes

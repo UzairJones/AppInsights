@@ -19,8 +19,9 @@ from urllib.parse import SplitResult, parse_qsl, unquote, urlsplit
 from appinsights.identity import DEVICE, NETWORK, PERSONAL, SYSTEM, Fact
 
 SECRET, TRACKING, LOCATION = "secret", "tracking", "location"
-MAX_BODY = 2 * 1024 * 1024
+MAX_BODY = 2 * 1024 * 1024     # a phone sets a smaller one
 MAX_DEPTH = 4
+TOO_MUCH = "Too much was packed inside this request to search all of it."
 LONGEST_NAME = 300      # of a field: deep inside a body, names add up
 
 # Too common to mean anything unless the app says what it is
@@ -99,11 +100,10 @@ BASE64 = re.compile(r"^[A-Za-z0-9+/_-]{24,}={0,2}$")
 
 
 def _shorten(text: str, around: tuple[int, int] | None = None, size: int = 120) -> str:
-    text = "".join(c if c.isprintable() else "·" for c in text)
-    if len(text) <= size:
-        return text
+    """Only looks at the part that is kept: a long text can hold thousands of details, and each one is shortened."""
     start = 0 if around is None else max(0, min(around[0] - 40, len(text) - size))
-    return ("…" if start else "") + text[start:start + size] + ("…" if start + size < len(text) else "")
+    part = "".join(c if c.isprintable() else "·" for c in text[start:start + size])
+    return ("…" if start else "") + part + ("…" if start + size < len(text) else "")
 
 
 def conceal(text: str) -> str:
@@ -116,8 +116,8 @@ def conceal(text: str) -> str:
 class Work:
     """How much may still be unpacked from one request. A few kilobytes can unpack to gigabytes."""
 
-    def __init__(self, left: int = MAX_BODY * 2):
-        self.left = left
+    def __init__(self, left: int | None = None):
+        self.left = MAX_BODY * 2 if left is None else left
         self.short = False      # something was left packed
 
     def take(self, size: int) -> bool:
@@ -273,6 +273,7 @@ class Scanner:
         return any(needle in low for needle in self._needles)
 
     def scan_field(self, field: Field):
+        """Every kind of detail in it, once each: a text can hold thousands."""
         value = field.value
         key = re.sub(r"[^a-z]", "", field.name.rsplit(".", 1)[-1].lower())
         if not value:
@@ -292,11 +293,13 @@ class Scanner:
                     return
                 break
         if self._may_hold_a_detail(value):
+            told = set()
             for match in self._pattern.finditer(value):
                 text = match.group()        # letters like the old long s count as an s
                 fact, form = self._needles.get(text.lower()) or self._needles.get(text.casefold()) or (None, "")
-                if fact is None:
+                if fact is None or (fact.id, form) in told:
                     continue
+                told.add((fact.id, form))
                 yield Finding(fact.id, fact.label, fact.group, form, field.where, field.name,
                               _shorten(value, match.span()))
         weak = self._weak.get(value.strip().lower())
@@ -306,10 +309,12 @@ class Scanner:
             if match.group(1).lower() not in ("public", "default", "all users"):
                 yield Finding("home_folder", "Your user folder", PERSONAL, "as is", field.where, field.name,
                               _shorten(value, match.span()))
+                break
         for match in EMAIL.finditer(value):
             if not re.search(r"\.(png|jpe?g|gif|svg|webp|js|css)$", match.group(), re.I):
                 yield Finding("email", "Email address", PERSONAL, "as is", field.where, field.name,
                               _shorten(value, match.span()))
+                break
         if JWT.search(value):
             yield Finding("access_token", "Sign-in token", SECRET, "as is", field.where, field.name, hide(value))
         if key == "useragent":
@@ -362,9 +367,9 @@ def _unbase64(value: str, work: Work) -> str | None:
 WHITE = dict.fromkeys(map(ord, "\r\n\t"))
 
 
-def _inflate(data: bytes, bits: int, most: int = MAX_BODY * 4) -> bytes | None:
+def _inflate(data: bytes, bits: int, most: int | None = None) -> bytes | None:
     try:
-        return zlib.decompressobj(bits).decompress(data, most)   # bounded, so a tiny body can't fill the memory
+        return zlib.decompressobj(bits).decompress(data, most or MAX_BODY * 4)   # bounded, so a tiny body can't fill the memory
     except zlib.error:
         return None
 
@@ -386,7 +391,7 @@ def decode_body(body: bytes, encoding: str) -> tuple[bytes | None, str]:
         body = plain
     if not encoding and body[:2] == b"\x1f\x8b":
         body = _inflate(body, 31) or body
-    return body, ""
+    return body, TOO_MUCH if len(body) >= MAX_BODY * 4 else ""
 
 
 def _multipart(body: bytes, kind: str):

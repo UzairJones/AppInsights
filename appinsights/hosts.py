@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import functools
 import ipaddress
+from bisect import bisect
 
 from appinsights.networks import NETWORKS
 
@@ -77,6 +78,7 @@ def protocol(port: int) -> tuple[str, str]:
     return PORTS.get(port, (f"Port {port}", UNKNOWN))
 
 
+@functools.lru_cache(20000)
 def scope(address: str) -> str:
     """"self", "local" for the home or office network, or "internet"."""
     try:
@@ -100,8 +102,9 @@ def exposed(host: str | None, address: str, port: int) -> bool:
     return protocol(port)[1] == PLAIN and scope(address) == "internet" and not is_certificate_check(host, port)
 
 
-_BLOCKS = [(block.version, int(block[0]), int(block[-1]), owner)
-           for owner, blocks in NETWORKS.items() for block in map(ipaddress.ip_network, blocks.split())]
+# In order, and none is inside another one
+_BLOCKS = sorted((block.version, int(block[0]), int(block[-1]), owner)
+                 for owner, blocks in NETWORKS.items() for block in map(ipaddress.ip_network, blocks.split()))
 
 
 @functools.lru_cache(20000)
@@ -114,4 +117,5 @@ def network_owner(address: str) -> str | None:
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
         ip = ip.ipv4_mapped
     number = int(ip)
-    return next((owner for version, first, last, owner in _BLOCKS if version == ip.version and first <= number <= last), None)
+    version, first, last, owner = _BLOCKS[max(0, bisect(_BLOCKS, (ip.version, number + 1)) - 1)]
+    return owner if version == ip.version and first <= number <= last else None
