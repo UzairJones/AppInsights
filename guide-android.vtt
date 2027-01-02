@@ -6,191 +6,191 @@ This is AppInsights for Android. It shows what the apps on your phone may do,
 00:05.079 --> 00:08.368
 where they connect, and what they send without encryption.
 
-00:08.659 --> 00:10.820
+00:08.666 --> 00:10.826
 The phone in this video is made up,
 
-00:10.820 --> 00:13.783
+00:10.826 --> 00:13.789
 and so are its apps. AppInsights itself is real.
 
-00:14.926 --> 00:19.645
+00:14.928 --> 00:19.647
 On your phone, go to the AppInsights website, and choose Download for Android.
 
-00:19.932 --> 00:23.955
+00:19.933 --> 00:24.035
 Open the file. Android asks if your browser may install apps.
 
-00:23.955 --> 00:26.065
-Allow it, and go back to finish.
+00:24.035 --> 00:28.272
+Allow it, and choose Install. On an older phone, go back first.
 
-00:26.351 --> 00:31.694
+00:28.565 --> 00:33.908
 On a Huawei phone, Pure mode can stop the installation. Switch it off in the settings,
 
-00:31.694 --> 00:36.168
+00:33.908 --> 00:38.381
 under System and updates, and switch it on again afterwards if you like.
 
-00:36.467 --> 00:39.405
+00:38.665 --> 00:41.602
 AppInsights doesn’t need Google services.
 
-00:39.405 --> 00:43.776
+00:41.602 --> 00:45.973
 It runs on Android seven or newer, but not on HarmonyOS five.
 
-00:44.902 --> 00:48.170
+00:47.108 --> 00:50.376
 When you open AppInsights, it looks at every app you have.
 
-00:48.170 --> 00:50.143
+00:50.376 --> 00:52.349
 Nothing leaves your phone for that.
 
-00:50.429 --> 00:52.732
+00:52.631 --> 00:54.935
 Each app gets a score out of a hundred.
 
-00:52.732 --> 00:55.685
+00:54.935 --> 00:57.888
 The higher it is, the better the app is protected.
 
-00:55.979 --> 00:58.219
+00:58.181 --> 01:00.422
 Needs a look shows the apps to check first.
 
-00:58.507 --> 01:02.843
+01:00.715 --> 01:05.051
 You can also search for an app, a tracker, or a place that an app contacted.
 
-01:03.877 --> 01:07.382
+01:06.096 --> 01:09.601
 Bright Torch has the lowest score. Tap it to find out why.
 
-01:07.664 --> 01:11.119
+01:09.898 --> 01:13.354
 Every check is listed, worst first, with the points that it cost.
 
-01:11.411 --> 01:13.401
+01:13.647 --> 01:15.637
 It was made for a very old Android,
 
-01:13.401 --> 01:16.414
+01:15.637 --> 01:18.650
 so it gets everything it asks for without a question.
 
-01:16.701 --> 01:21.152
+01:18.947 --> 01:23.398
 AppInsights also finds trackers. Those are parts from other companies,
 
-01:21.152 --> 01:24.904
+01:23.398 --> 01:27.150
 built into the app, that count what you do or show adverts.
 
-01:25.201 --> 01:29.049
+01:27.448 --> 01:31.296
 Further down you see what the app may do. This torch may read your
 
-01:29.049 --> 01:32.956
+01:31.296 --> 01:35.202
 contacts and your text messages, and it always knows where you are.
 
-01:33.243 --> 01:37.164
+01:35.498 --> 01:39.419
 Permissions and uninstall opens Android’s own page for the app.
 
-01:37.164 --> 01:40.837
+01:39.419 --> 01:43.092
 That’s where you take a permission away, or remove the app.
 
-01:41.984 --> 01:44.644
+01:44.218 --> 01:46.878
 To see where your apps connect, choose Start watching.
 
-01:44.936 --> 01:47.944
+01:47.164 --> 01:50.172
 Android asks if AppInsights may set up a VPN.
 
-01:47.944 --> 01:52.222
+01:50.172 --> 01:54.450
 That’s the only way for an app to see the connections of others.
 
-01:52.508 --> 01:56.201
+01:54.748 --> 01:58.440
 This one ends on your phone. Your traffic goes past AppInsights
 
-01:56.201 --> 01:59.893
+01:58.440 --> 02:02.132
 and straight on to the internet, not through somebody’s server.
 
-02:00.177 --> 02:04.020
+02:02.430 --> 02:06.272
 While AppInsights watches, Android shows a key at the top.
 
-02:04.020 --> 02:06.338
+02:06.272 --> 02:08.591
 You can only use one VPN at a time.
 
-02:06.622 --> 02:10.985
+02:08.881 --> 02:13.244
 Now use your phone as you always do. Been online shows which apps connected.
 
-02:11.278 --> 02:14.067
+02:13.530 --> 02:16.319
 Open one, and you see each place it contacted,
 
-02:14.067 --> 02:17.220
+02:16.319 --> 02:19.472
 how often, and whether the connection was encrypted.
 
-02:17.510 --> 02:21.320
+02:19.764 --> 02:23.573
 An amber tag marks a place that belongs to a tracking company.
 
-02:21.923 --> 02:25.815
+02:24.180 --> 02:28.072
 On a Huawei phone, allow AppInsights to run in the background.
 
-02:25.815 --> 02:28.703
+02:28.072 --> 02:30.960
 Otherwise the phone may stop it after a while.
 
-02:29.847 --> 02:33.749
+02:32.090 --> 02:35.992
 Most traffic is encrypted, and AppInsights doesn’t open that.
 
-02:33.749 --> 02:36.371
+02:35.992 --> 02:38.614
 But what an app sends without encryption,
 
-02:36.371 --> 02:40.337
+02:38.614 --> 02:42.580
 anyone on the same Wi-Fi could read. Here you can read it too.
 
-02:40.634 --> 02:43.915
+02:42.861 --> 02:46.142
 Weather Bar asks for the weather, and its request is marked.
 
-02:44.205 --> 02:47.036
+02:46.430 --> 02:49.261
 It sends a location, an email address and the
 
-02:47.036 --> 02:49.741
+02:49.261 --> 02:51.966
 name of the phone along, all in plain text.
 
-02:50.027 --> 02:52.423
+02:52.263 --> 02:54.659
 What you read here is never written down.
 
-02:52.423 --> 02:55.929
+02:54.659 --> 02:58.165
 It’s gone when you choose Clear, or when AppInsights closes.
 
-02:57.071 --> 03:00.955
+02:59.303 --> 03:03.186
 Your phone turns it around. It shows what apps can find out about you.
 
-03:01.240 --> 03:05.033
+03:03.480 --> 03:07.273
 Some permissions reach far, such as reading your notifications,
 
-03:05.033 --> 03:08.585
+03:07.273 --> 03:10.825
 or seeing what you type. Here you see which apps have them.
 
-03:08.870 --> 03:12.233
+03:11.113 --> 03:14.476
 Below are the details that an app needs your permission for,
 
-03:12.233 --> 03:15.148
+03:14.476 --> 03:17.392
 and the ones that every app can read without asking.
 
-03:15.442 --> 03:18.488
+03:17.678 --> 03:20.724
 And if a detail was sent without encryption, it says so.
 
-03:19.631 --> 03:23.812
+03:21.859 --> 03:26.041
 In Settings you stop watching. You can also do that in the notification.
 
-03:24.103 --> 03:26.922
+03:26.329 --> 03:29.147
 The history holds places and kinds of details,
 
-03:26.922 --> 03:30.598
+03:29.147 --> 03:32.824
 never the details themselves. You choose how long it’s kept.
 
-03:30.894 --> 03:33.255
+03:33.111 --> 03:35.472
 You can save it as a spreadsheet, or clear it.
 
-03:33.541 --> 03:36.426
+03:35.750 --> 03:38.635
 And if your phone is set to dark, so is AppInsights.
 
-03:37.659 --> 03:39.953
+03:39.869 --> 03:42.163
 There are a few things to keep in mind.
 
-03:39.953 --> 03:44.247
+03:42.163 --> 03:46.457
 A high score means that an app is well protected, not that it’s harmless.
 
-03:44.543 --> 03:49.147
+03:46.744 --> 03:51.348
 AppInsights can’t see what’s inside an encrypted connection, only where it goes.
 
-03:49.432 --> 03:53.710
+03:51.645 --> 03:55.924
 It doesn’t see apps in a work profile, or what happens while it isn’t watching.
 
-03:53.998 --> 03:56.647
+03:56.212 --> 03:58.861
 And it can’t watch while you use another VPN.
 
-03:57.552 --> 04:01.327
+03:59.763 --> 04:03.538
 Start with the apps that need a look. That’s AppInsights for Android.
