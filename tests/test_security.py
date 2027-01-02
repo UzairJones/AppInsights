@@ -15,9 +15,10 @@ from pathlib import Path
 import pytest
 
 from appinsights import app, measure, winapi
-from appinsights.api import PACKED, Api, Core
+from appinsights.api import Api, Core
 from appinsights.inspect import launch, proxy
 from appinsights.inspect.proxy import Exchange, Frames, body_length, parse_head
+from appinsights.message import PACKED
 from appinsights.pages import Pages
 from appinsights.scanner import Scanner, conceal
 from appinsights.store import Store

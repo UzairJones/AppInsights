@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">AppInsights</string>
+    <string name="watching">Watching your apps</string>
+    <string name="watching_text">Tap to see where they connect</string>
+    <string name="stop">Stop</string>
+    <string name="not_allowed">Watching needs Android’s permission to set up a VPN.</string>
+    <string name="no_vpn">This phone doesn’t let apps set up a VPN, so watching isn’t possible.</string>
+    <string name="revoked">Watching stopped, because another VPN was switched on or the permission was taken back.</string>
+    <string name="went_wrong">Something went wrong, so AppInsights stopped watching. Your phone works as always. You can start it again.</string>
+    <string name="old_web_view">AppInsights needs a newer “Android System WebView”. That is the part of Android that shows pages inside apps.\n\nUpdate “Android System WebView” or “Chrome” in your phone’s app store, and open AppInsights again.</string>
+</resources>

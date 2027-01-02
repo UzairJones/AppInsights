@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark of AppInsights in one colour, for the status bar: an app window, and a magnifying glass over what leaves it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path android:fillColor="#FFFFFF" android:pathData="M12,9h15a5,5 0,0 1,5 5v5.9a19,19 0,0 0,-6.9 32.3l-0.1,2.800H12a5,5 0,0 1,-5 -5V14a5,5 0,0 1,5 -5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M38.500,8h5a2.500,2.500 0,0 1,2.500 2.500v5a2.500,2.500 0,0 1,-2.500 2.500h-5a2.500,2.500 0,0 1,-2.500 -2.500v-5a2.500,2.500 0,0 1,2.500 -2.500zM52,10h4a2,2 0,0 1,2 2v4a2,2 0,0 1,-2 2h-4a2,2 0,0 1,-2 -2v-4a2,2 0,0 1,2 -2z" />
+    <path android:pathData="M39,38m-13.500,0a13.500,13.500 0,1 1,27 0a13.500,13.500 0,1 1,-27 0M49.500,48.500L57,56" android:strokeWidth="6" android:strokeColor="#FFFFFF" android:strokeLineCap="round" />
+    <path android:fillColor="#FFFFFF" android:pathData="M35.500,32.500h7a2.500,2.500 0,0 1,2.500 2.500v7a2.500,2.500 0,0 1,-2.500 2.500h-7a2.500,2.500 0,0 1,-2.500 -2.500v-7a2.500,2.500 0,0 1,2.500 -2.500z" />
+</vector>

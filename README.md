@@ -2,15 +2,28 @@
 
 # AppInsights
 
-A Windows app that shows what the programs on your computer send, where they send it, and how well each one is protected.
+An app for Windows and Android that shows what the programs on your computer or phone send, where they send it, and how well each
+one is protected.
 
-**[Download](https://github.com/UzairJones/AppInsights/releases/latest)** · **[Website](https://uzairjones.github.io/AppInsights/)**
+**[Download for Windows](https://github.com/UzairJones/AppInsights/releases/latest)** · **[Download for Android](https://github.com/UzairJones/AppInsights/releases?q=android)** · **[Website](https://uzairjones.github.io/AppInsights/)**
 
 ![The Inspect page: a program sent the Windows machine ID without encryption](docs/inspect.png)
 
 *The computer and the app in this picture are made up.*
 
-## Install
+## On Android
+
+You need Android 7 or newer. No Google services are needed, so it also runs on Huawei phones.
+
+![Three pages of the Android app: your apps with their scores, one app that is badly protected, and a request with personal details marked](docs/android.png)
+
+*The phone and the apps in these pictures are made up.*
+
+Download the file ending in `.apk` on your phone, open it, and allow your browser to install it.
+**[The guide for Android](docs/android.md)** has each step, also for Huawei phones, and explains what the app shows and what it can't.
+The rest of this page is about Windows.
+
+## Install on Windows
 
 You need Windows 10 or 11 (64-bit). So far it has only been tested on Windows 11.
 
@@ -115,6 +128,8 @@ Building takes Python 3.14 or newer, because the app gets its own copy of Python
 `requirements` files, update `packaging\requirements.lock` with the command at its top.
 
 An installer is made too if [Inno Setup](https://jrsoftware.org/isinfo.php) 6.5.2 or newer is installed.
+
+The Android app is in the folder `android`, with a [README of its own](android/README.md).
 
 ## Licence
 

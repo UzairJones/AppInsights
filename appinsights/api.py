@@ -1,7 +1,6 @@
 """What the window may ask for. Every public method of Api can be called from its page, so each one checks its input."""
 from __future__ import annotations
 
-import csv
 import hashlib
 import logging
 import os
@@ -14,19 +13,16 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from appinsights import __version__, identity, scanner, winapi
+from appinsights.export import write_history
 from appinsights.inspect import launch
 from appinsights.inspect.ca import Authority, TrustStore
-from appinsights.inspect.proxy import Exchange, Proxy, header, split_host
+from appinsights.inspect.proxy import Proxy
 from appinsights.measure import Measuring
+from appinsights.message import UNSEARCHED, Exchange, contents
 from appinsights.monitor import Monitor
 from appinsights.store import Store
 
 log = logging.getLogger("appinsights.api")
-
-SHOWN_VALUE = 2000      # characters of one field
-SHOWN_FIELDS = 600
-UNSEARCHED = "AppInsights could not search this request, so it may hold details that aren't marked."
-PACKED = "Has a password or sign-in inside, so it isn't shown whole. Its parts are listed separately."
 
 
 class Core:
@@ -246,41 +242,11 @@ class Api:
         exchange = next((e for e in list(proxy.exchanges) if e.id == number), None) if proxy else None
         if exchange is None:
             return None
-        find, work = self._core.scanner, scanner.Work()
-        encoding = next((v for k, v in exchange.headers if k.lower() == "content-encoding"), "")
-        plain, note = scanner.decode_body(exchange.body, encoding) if exchange.body else (b"", "")
-        path = scanner.split_address(find.shown_address(exchange.url)).path
-        fields = [{"where": "Address", "name": "path", "value": path[:SHOWN_VALUE], "cut": len(path) > SHOWN_VALUE, "found": []}] if path.strip("/") else []
-        seen = set()
-        for field in find.fields(exchange.url, exchange.headers, exchange.body, work):
-            if (field.where, field.name, field.value) in seen or field.name == "host":
-                continue
-            seen.add((field.where, field.name, field.value))
-            if len(fields) == SHOWN_FIELDS:
-                note = note or f"Only the first {SHOWN_FIELDS} values are shown."
-                break
-            findings = list(find.scan_field(field))
-            if field.where == "Address" and field.name == "path" and not findings:
-                continue        # already there as part of the whole path
-            secret = next((f for f in findings if f.group == scanner.SECRET), None)
-            value = secret.sample if secret else PACKED if find.is_secret(field) else scanner.conceal(field.value)
-            readable = sum(c.isprintable() or c in "\r\n\t" for c in value[:SHOWN_VALUE])
-            if value and readable < 0.85 * min(len(value), SHOWN_VALUE):
-                value = f"Data in a format AppInsights can't read ({len(field.value):,} characters)"
-            fields.append({"where": field.where, "name": field.name, "value": value[:SHOWN_VALUE],
-                           "cut": len(value) > SHOWN_VALUE,
-                           "found": [{"label": f.label, "group": f.group, "form": f.form} for f in findings]})
-        if work.short:
-            note = note or "Too much was packed inside this request to search all of it."
-        asked = _other_host(exchange)
-        if asked:
-            note = note or f"It connected to {exchange.host}, but asked for {asked} there. Some apps do that to hide where they go."
-        if exchange.cut:
-            note = note or "This request was too long to keep whole."
+        fields, note, size = contents(exchange, self._core.scanner)
         service = self._core.monitor._place("", {"address": exchange.address, "port": exchange.port, "host": exchange.host})
         names = {row["key"]: row["name"] for row in self._core.store.apps()}
         return {**self._line(exchange, names), "tls": exchange.tls, "address": exchange.address, "received": exchange.received,
-                "owner": service["owner"], "purpose": service["purpose"], "fields": fields, "note": note, "size": len(plain or b"")}
+                "owner": service["owner"], "purpose": service["purpose"], "fields": fields, "note": note, "size": size}
 
     def clear_requests(self) -> None:
         if self._core.proxy:
@@ -341,15 +307,6 @@ class Api:
         return path
 
 
-def _other_host(exchange: Exchange) -> str:
-    """The site the request itself names, if that isn't the one it was sent to."""
-    try:
-        asked = split_host(header(exchange.headers, "host"), 0)[0].lower()
-    except ValueError:
-        return ""
-    return "" if asked.rstrip(".") == exchange.host.lower().rstrip(".") else asked
-
-
 def _empty_log() -> None:
     """The log names places too."""
     for handler in logging.getLogger().handlers:
@@ -358,26 +315,3 @@ def _empty_log() -> None:
                 handler.stream.seek(0)
                 handler.stream.truncate()
                 Path(handler.baseFilename + ".1").unlink(missing_ok=True)
-
-
-def write_history(core: Core, path: str) -> None:
-    names = {row["key"]: row["name"] for row in core.store.apps()}
-    found: dict[tuple[str, str], set[str]] = {}
-    for row in core.store.findings():
-        found.setdefault((row["app"], row["host"]), set()).add(f"{row['label']} ({row['form']})")
-    when = lambda moment: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(moment))
-    with open(path, "w", newline="", encoding="utf-8-sig") as file:
-        out = csv.writer(file)
-        out.writerow(["App", "Program", "Host", "Address", "Port", "Protocol", "Protection", "Network or company", "Purpose",
-                      "First seen", "Last seen", "Connections", "Bytes sent", "Bytes received", "Details found"])
-        for row in core.store.places():
-            place = core.monitor._place(row["app"], row)
-            out.writerow([_cell(value) for value in (
-                names.get(row["app"], ""), row["app"], place["host"] or "", row["address"], row["port"], row["protocol"],
-                place["protection"], place["owner"] or "", place["purpose"], when(row["first_seen"]), when(row["last_seen"]),
-                row["times"], row["sent"], row["received"], "; ".join(sorted(found.get((row["app"], place["host"] or ""), []))))])
-
-
-def _cell(value: object) -> object:
-    """Names come from other programs; a spreadsheet must not run one that starts like a formula."""
-    return "'" + value if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r") else value

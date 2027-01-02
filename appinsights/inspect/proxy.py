@@ -7,7 +7,6 @@ connections pass through unread, so it keeps working.
 from __future__ import annotations
 
 import logging
-import re
 import select
 import socket
 import ssl
@@ -15,10 +14,11 @@ import struct
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 import truststore
+
+from appinsights.message import CHUNK_SIZE, METHODS, Exchange, body_length, header, parse_head, split_host, weight
 
 log = logging.getLogger("appinsights.proxy")
 
@@ -28,30 +28,7 @@ KEEP_TOTAL = 64 * 1024 * 1024  # of all requests together, with their headers
 KEEP_ADDRESS = 2000           # characters of the address, of a request that had to make room
 IDLE = 600
 HANG_UPS = 3
-METHODS = (b"GET ", b"POST", b"PUT ", b"HEAD", b"DELE", b"PATC", b"OPTI")
-CHUNK_SIZE = re.compile(rb"[0-9A-Fa-f]{1,15}")
 HOP_HEADERS = {"proxy-connection", "proxy-authorization", "proxy-authenticate", "keep-alive"}
-
-
-@dataclass
-class Exchange:
-    id: int
-    time: float
-    pid: int
-    method: str
-    url: str
-    host: str
-    port: int
-    encrypted: bool
-    tls: str = ""                # what the app agreed to, "TLSv1.3"
-    headers: list[tuple[str, str]] = field(default_factory=list)
-    body: bytes = b""
-    sent: int = 0
-    cut: bool = False            # the body was longer than what was kept
-    status: int = 0
-    received: int = 0
-    address: str = ""
-    problem: str = ""
 
 
 class Stream:
@@ -86,49 +63,6 @@ class Stream:
             return b""
         data, self.buffer = self.buffer[:most], self.buffer[most:]
         return data
-
-
-def weight(exchange: Exchange) -> int:
-    return len(exchange.body) + len(exchange.url) + sum(len(name) + len(value) for name, value in exchange.headers)
-
-
-def parse_head(head: bytes, strict: bool = False) -> tuple[str, list[tuple[str, str]]]:
-    """Strict for requests: what a server could read differently must not be passed on, or an app could hide a request
-    inside another one."""
-    lines = head[:-4].decode("latin-1").split("\r\n")
-    if strict and any(c in line for line in lines for c in "\r\n\0"):
-        raise ValueError("line ending inside a header")
-    headers = []
-    for line in lines[1:]:
-        name, colon, value = line.partition(":")
-        if not colon or not name or name != name.strip():
-            raise ValueError("malformed header")
-        headers.append((name, value.strip()))
-    return lines[0], headers
-
-
-def header(headers: list[tuple[str, str]], name: str) -> str:
-    return ", ".join(value for key, value in headers if key.lower() == name)
-
-
-def split_host(text: str, default: int) -> tuple[str, int]:
-    parts = urlsplit("//" + text)
-    if not parts.hostname:
-        raise ValueError("no host")
-    return parts.hostname, parts.port or default
-
-
-def body_length(headers: list[tuple[str, str]]) -> int | None:
-    """Bytes to expect, or None for chunked."""
-    coding = header(headers, "transfer-encoding").lower()
-    if coding not in ("", "identity"):
-        if coding.split(",")[-1].strip() != "chunked":
-            raise ValueError("unclear length")
-        return None
-    lengths = {value for key, value in headers if key.lower() == "content-length"}
-    if len(lengths) > 1 or any(not (value.isascii() and value.isdigit()) for value in lengths):
-        raise ValueError("unclear length")
-    return int(lengths.pop()) if lengths else 0
 
 
 def relay_body(source: Stream, target, length: int | None, note) -> None:
