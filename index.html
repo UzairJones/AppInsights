@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>AppInsights: see what your Windows apps send</title>
-<meta name="description" content="A Windows app that shows which programs go online, who they contact, what they send about you, and how well each one is protected.">
+<title>AppInsights: see what your apps send</title>
+<meta name="description" content="A free app for Windows and Android that shows which apps go online, who they contact, what they send about you, and how well each one is protected.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://uzairjones.github.io/AppInsights/">
 <link rel="icon" href="favicon.svg">
 <link rel="preload" href="overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://uzairjones.github.io/AppInsights/">
-<meta property="og:title" content="AppInsights: see what your Windows apps send">
-<meta property="og:description" content="A Windows app that shows which programs go online, who they contact, what they send about you, and how well each one is protected.">
+<meta property="og:title" content="AppInsights: see what your apps send">
+<meta property="og:description" content="A free app for Windows and Android that shows which apps go online, who they contact, what they send about you, and how well each one is protected.">
 <meta property="og:image" content="https://uzairjones.github.io/AppInsights/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="See what your apps send away: packets leave an app window and a magnifying glass finds personal details in one of them">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AppInsights","description":"A Windows app that shows which programs go online, who they contact, what they send about you, and how well each one is protected.","url":"https://uzairjones.github.io/AppInsights/","image":"https://uzairjones.github.io/AppInsights/social.png","applicationCategory":"SecurityApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.4","downloadUrl":"https://github.com/UzairJones/AppInsights/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"ZAR"},"author":{"@type":"Person","name":"Uzair Jones","url":"https://github.com/UzairJones"}}</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AppInsights","description":"A free app for Windows and Android that shows which apps go online, who they contact, what they send about you, and how well each one is protected.","url":"https://uzairjones.github.io/AppInsights/","image":"https://uzairjones.github.io/AppInsights/social.png","applicationCategory":"SecurityApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.4","downloadUrl":"https://github.com/UzairJones/AppInsights/releases/latest","license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"ZAR"},"author":{"@type":"Person","name":"Uzair Jones","url":"https://github.com/UzairJones"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AppInsights for Android","description":"A free app for Windows and Android that shows which apps go online, who they contact, what they send about you, and how well each one is protected.","url":"https://uzairjones.github.io/AppInsights/","image":"https://uzairjones.github.io/AppInsights/social.png","applicationCategory":"SecurityApplication","operatingSystem":"Android 7 and newer","softwareVersion":"1.0.0","downloadUrl":"https://github.com/UzairJones/AppInsights/releases/download/android-v1.0.0/AppInsights-android-1.0.0.apk","license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"ZAR"},"author":{"@type":"Person","name":"Uzair Jones","url":"https://github.com/UzairJones"}}]</script>
 <style>
 @font-face { font-family: Overpass; src: url(overpass-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; ascent-override: 98%; descent-override: 28%; }
 :root { color-scheme: light; --purple: #7c3aed; --link: #6d28d9; --packet: #9b5cff; --lane: #1f1236; --on-black: #ddd6e8; --tint: #efe6ff; --line: #d8d2e0; }
@@ -121,6 +121,12 @@ td:nth-child(2) { width: 32%; }
 .parts li { display: flex; gap: 18px; padding-block: 7px; break-inside: avoid; }
 .parts span { flex: 0 0 3em; color: var(--on-black); font-variant-numeric: tabular-nums; }
 .start h3 { margin-bottom: 14px; }
+.start .source { margin-top: clamp(40px, 5vw, 64px); }
+.phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4.4vw, 64px); margin: 0; padding: 0; list-style: none; }
+.phones img { border: 7px solid #000; border-radius: 30px; }
+.phones p { margin-top: 16px; }
+.guide h3 { margin-bottom: 16px; }
+.guide .parts + h3 { margin-top: clamp(48px, 6vw, 80px); }
 pre { margin: 16px 0; padding: 20px 22px; border-radius: 14px; background: #000; color: #fff; font: 14px/1.75 "Cascadia Mono", Consolas, ui-monospace, monospace; overflow-x: auto; }
 details { border-bottom: 1px solid var(--line); }
 details:first-of-type { margin-top: 24px; border-top: 2px solid #000; }
@@ -143,6 +149,8 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
 }
 @media (max-width: 760px) {
   body { font-size: 16.5px; }
+  .phones { grid: auto / auto-flow min(72%, 300px); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * max(20px, 4vw)); padding: 0 max(20px, 4vw) 10px; scroll-padding-inline: max(20px, 4vw); }
+  .phones li { scroll-snap-align: start; }
   .top .lead { font-size: 18.5px; }
   .name { flex-basis: 100%; }
   .parts { columns: 1; }
@@ -183,6 +191,7 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
     <nav aria-label="Main">
       <span class="name"><svg width="40" height="40" aria-hidden="true"><use href="#mark"/></svg>AppInsights</span>
       <a href="#features">Features</a>
+      <a href="#android">Android</a>
       <a href="#guide">Video guide</a>
       <a href="#start">Get started</a>
       <a href="#questions">Questions</a>
@@ -191,12 +200,13 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
     <div class="top">
       <h1>See what your apps send away</h1>
       <div>
-        <p class="lead">AppInsights is a Windows app that shows which programs go online, who they contact and how well each one is protected. Start an app from it, and you can read what that app sends.</p>
+        <p class="lead">AppInsights shows which apps go online, who they contact and how well each one is protected. On Windows, start an app from it and you can read what that app sends.</p>
         <div class="acts">
           <a class="btn" href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.4/AppInsights-1.0.4-setup.exe">Download for Windows</a>
+          <a class="btn" href="https://github.com/UzairJones/AppInsights/releases/download/android-v1.0.0/AppInsights-android-1.0.0.apk">Download for Android</a>
           <a class="btn line" href="https://github.com/UzairJones/AppInsights">Source code</a>
         </div>
-        <p class="fine">Version 1.0.4, 17 MB. For Windows 10 or 11 (64-bit), so far only tested on Windows 11.</p>
+        <p class="fine">Windows: version 1.0.4, 17 MB, for Windows 10 or 11 (64-bit), so far only tested on Windows 11.<br>Android: version 1.0.0, 32 MB, for Android 7 or newer, also on Huawei phones without Google.</p>
       </div>
     </div>
     <figure class="trace">
@@ -286,9 +296,25 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
       </div>
     </div>
   </section>
-  <section class="tint levels">
+  <section class="tint" id="android">
     <div class="wrap">
-      <h2>You decide how deep it looks</h2>
+      <div class="intro">
+        <h2>On your Android phone too</h2>
+        <div>
+          <p>The Android app gives every app on your phone a score, and shows which trackers are built into it and what it may do. Start watching, and you see where your apps connect, and read what they send without encryption.</p>
+          <p>It needs no root and no Google services, so it also runs on Huawei phones with HarmonyOS 2 to 4. <a href="https://github.com/UzairJones/AppInsights/blob/main/docs/android.md">What it shows, and what it can’t</a></p>
+        </div>
+      </div>
+      <ul class="phones" tabindex="0" aria-label="Pictures of the Android app">
+        <li><img src="android-apps.webp" width="600" height="1267" loading="lazy" alt="The Apps page on a phone: made-up apps, each with a score. Bright Torch has the lowest one."><p>Every app, with its score</p></li>
+        <li><img src="android-app.webp" width="600" height="1267" loading="lazy" alt="The page of the made-up app Bright Torch, with the points it lost and why"><p>The reasons, point by point</p></li>
+        <li><img src="android-request.webp" width="600" height="1267" loading="lazy" alt="A request that the made-up app Weather Bar sent without encryption, with a location, an email address and the model of the phone marked in it"><p>What an app sent without encryption</p></li>
+      </ul>
+    </div>
+  </section>
+  <section class="levels">
+    <div class="wrap">
+      <h2>On Windows, you decide how deep it looks</h2>
       <table role="table">
         <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Level</th><th role="columnheader" scope="col">What it needs</th><th role="columnheader" scope="col">What you see</th></tr></thead>
         <tbody role="rowgroup">
@@ -299,10 +325,10 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
       </table>
     </div>
   </section>
-  <section>
+  <section class="tint">
     <div class="wrap two">
       <div>
-        <h2>What it can’t see</h2>
+        <h2>What it can’t see on Windows</h2>
         <ul class="dash">
           <li>Firefox and Microsoft Store apps can’t be inspected, and some other apps refuse it.</li>
           <li>Details that an app encrypts itself, or hashes together with something else, can’t be recognised.</li>
@@ -316,9 +342,10 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
         <h2>Your data</h2>
         <ul class="dash">
           <li>What requests contain stays in memory, and is gone when you close AppInsights.</li>
-          <li>The history on your computer holds places and kinds of details, never the details themselves. It’s deleted after 30 days unless you change that.</li>
+          <li>The history on your computer or phone holds places and kinds of details, never the details themselves. It’s deleted after 30 days unless you change that.</li>
           <li>Passwords and sign-in tokens that AppInsights recognises are never shown in full.</li>
-          <li>AppInsights’ own code sends nothing unless you turn on name lookups. Its window uses Microsoft WebView2, which can make connections of its own.</li>
+          <li>AppInsights’ own code sends nothing unless you turn on name lookups. On Windows its window uses Microsoft WebView2, which can make connections of its own.</li>
+          <li>On Android, your traffic goes past AppInsights and straight on. It doesn’t pass through anybody’s server.</li>
         </ul>
       </div>
     </div>
@@ -328,16 +355,17 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
       <div class="intro">
         <h2>Watch the full guide</h2>
         <div>
-          <p>This seven-and-a-half-minute video shows how to install AppInsights, read the scores and see what an app sends. You can turn on English subtitles in the player.</p>
-          <p>The computer in it is made up, and the voice is computer-generated.</p>
+          <p>One video for Windows, and one for Android. They show how to install AppInsights, read the scores and see what an app sends. You can turn on English subtitles in the player.</p>
+          <p>The computer and the phone in them are made up, and the voice is computer-generated.</p>
         </div>
       </div>
-      <video controls playsinline preload="none" width="1920" height="1080" poster="guide-poster.webp" aria-label="AppInsights: the full guide">
+      <h3>On Windows, seven and a half minutes</h3>
+      <video controls playsinline preload="none" width="1920" height="1080" poster="guide-poster.webp" aria-label="AppInsights for Windows: the full guide">
         <source src="guide.mp4" type="video/mp4">
         <track kind="subtitles" src="guide.vtt" srclang="en" label="English">
         <a href="guide.mp4">Download the video</a>
       </video>
-      <ul class="parts" aria-label="Parts of the video">
+      <ul class="parts" aria-label="Parts of the video for Windows">
         <li><span>0:21</span>Install it</li>
         <li><span>1:04</span>The Apps page</li>
         <li><span>2:01</span>One app up close</li>
@@ -349,21 +377,48 @@ footer p { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; color: var(--on-b
         <li><span>6:35</span>Settings and history</li>
         <li><span>7:05</span>What it can’t show</li>
       </ul>
+      <h3>On Android, four minutes</h3>
+      <video controls playsinline preload="none" width="1920" height="1080" poster="guide-android-poster.webp" aria-label="AppInsights for Android: the guide">
+        <source src="guide-android.mp4" type="video/mp4">
+        <track kind="subtitles" src="guide-android.vtt" srclang="en" label="English">
+        <a href="guide-android.mp4">Download the video</a>
+      </video>
+      <ul class="parts" aria-label="Parts of the video for Android">
+        <li><span>0:14</span>Install it</li>
+        <li><span>0:44</span>Your apps</li>
+        <li><span>1:03</span>One app up close</li>
+        <li><span>1:41</span>Start watching</li>
+        <li><span>2:29</span>What apps send</li>
+        <li><span>2:56</span>Your phone</li>
+        <li><span>3:19</span>Settings and history</li>
+        <li><span>3:37</span>What it can’t show</li>
+      </ul>
     </div>
   </section>
   <section class="tint" id="start">
-    <div class="wrap two start">
-      <div>
-        <h2>Get started</h2>
-        <ol class="steps">
-          <li><a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.4/AppInsights-1.0.4-setup.exe">Download the installer</a> and run it. Installed just for you, it doesn’t need an administrator password. If you plan to measure traffic, installing it for all users is safer: other programs can’t change its files then.</li>
-          <li>Windows may say that it <em>protected your PC</em>, because the app isn’t signed with a paid certificate. If you downloaded it from here, choose <b>More info</b>, then <b>Run anyway</b>.</li>
-          <li>Open AppInsights. It starts watching straight away. Choose an app to see where it connects.</li>
-        </ol>
-        <p>To run it without installing, <a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.4/AppInsights-1.0.4-windows.zip">download the zip</a>, unpack it and start <code>AppInsights.exe</code>.</p>
+    <div class="wrap start">
+      <div class="two">
+        <div>
+          <h2>Get started on Windows</h2>
+          <ol class="steps">
+            <li><a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.4/AppInsights-1.0.4-setup.exe">Download the installer</a> and run it. Installed just for you, it doesn’t need an administrator password. If you plan to measure traffic, installing it for all users is safer: other programs can’t change its files then.</li>
+            <li>Windows may say that it <em>protected your PC</em>, because the app isn’t signed with a paid certificate. If you downloaded it from here, choose <b>More info</b>, then <b>Run anyway</b>.</li>
+            <li>Open AppInsights. It starts watching straight away. Choose an app to see where it connects.</li>
+          </ol>
+          <p>To run it without installing, <a href="https://github.com/UzairJones/AppInsights/releases/download/v1.0.4/AppInsights-1.0.4-windows.zip">download the zip</a>, unpack it and start <code>AppInsights.exe</code>.</p>
+        </div>
+        <div>
+          <h2>Get started on Android</h2>
+          <ol class="steps">
+            <li><a href="https://github.com/UzairJones/AppInsights/releases/download/android-v1.0.0/AppInsights-android-1.0.0.apk">Download the app</a> on your phone and open the file. Android asks if your browser may install apps. Allow it, and go back.</li>
+            <li>On a Huawei phone, <b>Pure mode</b> can stop the installation. Switch it off under <b>Settings &gt; System &amp; updates</b> while you install.</li>
+            <li>Open AppInsights and choose <b>Start watching</b>. Android asks if it may set up a VPN. This one ends on your phone.</li>
+          </ol>
+          <p>On a Huawei phone, also set AppInsights to <b>Manage manually</b> under <b>Settings &gt; Battery &gt; App launch</b>, or the phone may stop it after a while. It doesn’t run on HarmonyOS 5, which can’t run Android apps.</p>
+        </div>
       </div>
-      <div>
-        <h3>Or run it from the source</h3>
+      <div class="source">
+        <h3>Or run the Windows version from the source</h3>
         <p>You need <a href="https://git-scm.com/">Git</a> and <a href="https://www.python.org/">Python</a> 3.11 or newer.</p>
 <pre tabindex="0"><code>git clone https://github.com/UzairJones/AppInsights.git
 cd AppInsights
@@ -377,11 +432,12 @@ python -m venv .venv
     <div class="wrap">
       <h2>Questions</h2>
       <details><summary>Is AppInsights free?</summary><p>Yes. It’s open source under the <a href="https://github.com/UzairJones/AppInsights/blob/main/LICENSE">Apache License 2.0</a>, so you can use, change and share it, including for paid work.</p></details>
-      <details><summary>Can it block an app or a connection?</summary><p>No, it only shows what happens. To keep an app offline, use Windows Firewall or uninstall the app.</p></details>
-      <details><summary>What happens to an app while I inspect it?</summary><p>AppInsights starts it with a temporary certificate, and its web traffic goes through AppInsights on your own computer. The app can only connect while AppInsights is open, so restart it when you’re done.</p></details>
-      <details><summary>How do I check that my download is genuine?</summary><p>Run <code>Get-FileHash</code> on the file in PowerShell, and compare the result with the <span class="nb">SHA-256</span> on the <a href="https://github.com/UzairJones/AppInsights/releases/latest">release page</a>.</p></details>
-      <details><summary>Does it work on a Mac, Linux or a phone?</summary><p>No. It uses parts of Windows to find the program behind each connection.</p></details>
-      <details><summary>How do I remove it?</summary><p>Uninstall it in the Windows settings. That leaves your history in <code>%LOCALAPPDATA%\AppInsights</code>, so delete that folder too if you don’t want to keep it.</p></details>
+      <details><summary>Can it block an app or a connection?</summary><p>No, it only shows what happens. To keep an app offline on Windows, use Windows Firewall. Huawei phones let you switch off the internet for each app in their settings. You can also uninstall the app.</p></details>
+      <details><summary>Why does the Android app need a VPN?</summary><p>It’s the only way in which Android lets an app see the connections of others. This one doesn’t lead to a server: AppInsights looks at where your traffic goes, and passes it straight on. Android allows one VPN at a time, so you can’t use another one while it’s watching.</p></details>
+      <details><summary>What happens to an app while I inspect it on Windows?</summary><p>AppInsights starts it with a temporary certificate, and its web traffic goes through AppInsights on your own computer. The app can only connect while AppInsights is open, so restart it when you’re done.</p></details>
+      <details><summary>How do I check that my download is genuine?</summary><p>Run <code>Get-FileHash</code> on the file in PowerShell, and compare the result with the <span class="nb">SHA-256</span> on the <a href="https://github.com/UzairJones/AppInsights/releases">release page</a>. For Android, that page also lists the fingerprint of the certificate. Your phone only accepts an update that was signed with the same one.</p></details>
+      <details><summary>Does it work on a Mac, Linux or an iPhone?</summary><p>No, only on Windows and Android. It uses parts of those systems to find the app behind each connection.</p></details>
+      <details><summary>How do I remove it?</summary><p>On Windows, uninstall it in the settings. That leaves your history in <code>%LOCALAPPDATA%\AppInsights</code>, so delete that folder too if you don’t want to keep it. On Android, hold its icon and choose <b>Uninstall</b>. Its history goes with it.</p></details>
     </div>
   </section>
 </main>
@@ -391,7 +447,7 @@ python -m venv .venv
     <a href="https://github.com/UzairJones/AppInsights">Source code</a>
     <a href="https://github.com/UzairJones/AppInsights/releases">All versions</a>
     <a href="https://github.com/UzairJones/AppInsights/issues">Report a problem</a>
-    <p>Copyright 2026 Uzair Jones. Licensed under the <a href="https://github.com/UzairJones/AppInsights/blob/main/LICENSE">Apache License 2.0</a>. The computer, apps and details in the pictures and the video are made up. The font is Overpass, under the <a href="overpass-OFL.txt">SIL Open Font License</a>.</p>
+    <p>Copyright 2026 Uzair Jones. Licensed under the <a href="https://github.com/UzairJones/AppInsights/blob/main/LICENSE">Apache License 2.0</a>. The computer, the phone, the apps and the details in the pictures and videos are made up. The font is Overpass, under the <a href="overpass-OFL.txt">SIL Open Font License</a>.</p>
   </div>
 </footer>
 </body>
